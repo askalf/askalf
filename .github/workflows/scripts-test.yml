@@ -25,7 +25,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: askalf/ci/actions/checkout-with-retry@84afdc10f7d8ae2b69f927ab962dff40449e12f7 # main 2026-11-28, askalf/ci#254
+      - uses: askalf/ci/actions/checkout-with-retry@bcdc436b1fc721120edfa62c8df24aca7c465206 # main 2026-11-29, askalf/ci#258
         with:
           persist-credentials: false
 
@@ -40,7 +40,7 @@ jobs:
           fi
           echo "sha=$shas" >> "$GITHUB_OUTPUT"
 
-      - uses: askalf/ci/actions/checkout-with-retry@84afdc10f7d8ae2b69f927ab962dff40449e12f7 # main 2026-11-28, askalf/ci#254
+      - uses: askalf/ci/actions/checkout-with-retry@bcdc436b1fc721120edfa62c8df24aca7c465206 # main 2026-11-29, askalf/ci#258
         with:
           repository: askalf/ci
           ref: ${{ steps.ci.outputs.sha }}
