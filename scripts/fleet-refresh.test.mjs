@@ -499,6 +499,12 @@ console.log('\n  fleet-refresh.yml and the test workflow it dispatches');
   const onBlock = (/^on:\n((?:[ \t].*\n|\n)*)/m.exec(y)?.[1] ?? '').replace(/#.*$/gm, '');
   check('runs after a push to main, on a schedule and on demand', /^  push:\n    branches: \[main\]/m.test(onBlock) && /^  schedule:/m.test(onBlock) && /^  workflow_dispatch:/m.test(onBlock));
   check('never on a pull request, so no PR code reaches its write token', !/pull_request|issue_comment|workflow_run/.test(onBlock));
+  // Every writer of the lanes reports the same way. fleet-status.yml and the backfill ask the
+  // action for lanes per commit, so the refresh asks the script for the same.
+  check('the refresh re-posts the lanes per commit, as fleet-status.yml and the backfill do',
+    /^ {10}per-commit: 'true'$/m.test(readFileSync(new URL('../.github/workflows/fleet-status.yml', import.meta.url), 'utf8'))
+    && /^ {10}per-commit: 'true'$/m.test(readFileSync(new URL('../.github/workflows/fleet-status-backfill.yml', import.meta.url), 'utf8'))
+    && /PR: String\(p\.number\), HEAD_REPO: '', HEAD_BRANCH: '', PER_COMMIT: 'true',/.test(readFileSync(new URL('./fleet-refresh.mjs', import.meta.url), 'utf8')));
   check('the checkouts are the default branch\'s script and askalf/ci\'s fleet-status.mjs alone, without credentials',
     (y.match(/uses: \S*checkout/g) ?? []).length === 2 && /ref: \$\{\{ github\.event\.repository\.default_branch \}\}/.test(y)
     && /sparse-checkout: \|\n\s+scripts\/fleet-refresh\.mjs\n\s+\.github\/workflows\/fleet-status\.yml\n/.test(y)

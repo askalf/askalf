@@ -406,7 +406,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   for (const p of own) {
     console.log(`== lanes #${p.number}`);
     const r = spawnSync(process.execPath, [...process.execArgv, statusScript, ...(dryRun ? ['--dry-run'] : [])], {
-      env: { ...process.env, GITHUB_TOKEN: token, REPO: repo, PR: String(p.number), HEAD_REPO: '', HEAD_BRANCH: '', TARGET_URL: targetUrl ?? '' },
+      // Per commit, as fleet-status.yml and the backfill report: a head an unapproved PR shares
+      // stays pending. Each PR alone here would turn it green, with no event to put it back.
+      env: { ...process.env, GITHUB_TOKEN: token, REPO: repo, PR: String(p.number), HEAD_REPO: '', HEAD_BRANCH: '', PER_COMMIT: 'true', FORMER_HEAD: '', TARGET_URL: targetUrl ?? '' },
       encoding: 'utf8',
     });
     process.stdout.write(r.stdout);
