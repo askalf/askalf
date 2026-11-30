@@ -187,11 +187,15 @@ function git(dir, extra, args, { check = true } = {}) {
 
 /**
  * Merges the base branch into the PR head in a scratch clone at `dir`, resolving receipts
- * conflicts, and pushes the merge commit as a fast-forward of the head branch.
- * `auth` is the http.extraheader value for the remote, or '' for a local one.
+ * conflicts, and pushes the merge commit as a fast-forward of the head branch from `headSha`
+ * exactly: the push holds a lease on the branch at that commit, so a branch that moved after the
+ * fetch, back to an ancestor included, is not pushed over. A push that succeeds therefore replaced
+ * `headSha` and nothing else, which is what lets the caller report it as the head the PR left.
+ * `auth` is the http.extraheader value for the remote, or '' for a local one. `beforePush` is for
+ * tests: it runs after the merge commit is made and before the push.
  * Returns { ok: true, sha, files } or { ok: false, reason, files }.
  */
-export function refreshBranch({ dir, remote, auth = '', headRef, headSha, baseRef, message, dryRun = false }) {
+export function refreshBranch({ dir, remote, auth = '', headRef, headSha, baseRef, message, dryRun = false, beforePush = null }) {
   const extra = auth ? ['-c', `http.extraheader=${auth}`] : [];
   const run = (...args) => git(dir, extra, args).stdout.trim();
   run('init', '-q');
@@ -243,7 +247,8 @@ export function refreshBranch({ dir, remote, auth = '', headRef, headSha, baseRe
   run('commit', '-q', '--no-verify', '-m', message);
   const sha = run('rev-parse', 'HEAD');
   if (dryRun) return { ok: true, sha, files, dryRun: true };
-  const pushed = git(dir, extra, ['push', '-q', remote, `HEAD:refs/heads/${headRef}`], { check: false });
+  beforePush?.();
+  const pushed = git(dir, extra, ['push', '-q', `--force-with-lease=refs/heads/${headRef}:${headSha}`, remote, `HEAD:refs/heads/${headRef}`], { check: false });
   if (pushed.status !== 0) return { ok: false, reason: `the push was rejected: ${pushed.stderr.trim()}`, files };
   return { ok: true, sha, files };
 }

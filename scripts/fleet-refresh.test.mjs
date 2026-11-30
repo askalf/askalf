@@ -164,6 +164,18 @@ const show = (bare, ref, path) => sh(bare, 'show', `${ref}:${path}`);
 
 console.log('\n  refreshBranch against a scratch remote');
 {
+  // The branch is reset to an ancestor after the fetch and before the push. The merge commit
+  // would fast-forward from that ancestor, so without a lease the push is taken and the head
+  // recorded as replaced is one the branch was no longer at.
+  const s = scratch();
+  const ancestor = sh(s.bare, 'rev-parse', `${s.headSha}~1`);
+  const r = refreshBranch({ dir: mkdtempSync(join(s.root, 'clone-')), remote: s.bare, headRef: 'receipts-puppeteer', headSha: s.headSha, baseRef: 'main', message: 'm',
+    beforePush: () => sh(s.bare, 'update-ref', 'refs/heads/receipts-puppeteer', ancestor) });
+  check('a branch reset to an ancestor between the fetch and the push is not pushed over: the push holds a lease on the head it read',
+    r.ok === false && /the push was rejected/.test(r.reason) && sh(s.bare, 'rev-parse', 'receipts-puppeteer') === ancestor);
+  rmSync(s.root, { recursive: true, force: true });
+}
+{
   const s = scratch();
   const dir = mkdtempSync(join(s.root, 'clone-'));
   const r = refreshBranch({ dir, remote: s.bare, headRef: 'receipts-puppeteer', headSha: s.headSha, baseRef: 'main', message: mergeMessage({ number: 7, headRef: 'receipts-puppeteer', baseRef: 'main', baseSha: s.baseSha }) });
@@ -378,6 +390,8 @@ console.log('\n  the CLI, end to end, against a stubbed GitHub and a scratch rem
     const settled = run(fixture(s2, { mergeable: [true], pulls: [pr(s2), { ...forkAtOld, head: { ...forkAtOld.head, sha: 'e'.repeat(40) } }] }), s2.bare);
     check('a PR this run did not push to is given no former head',
       settled.status === 0 && settled.posted.filter((x) => x.path.startsWith('/repos/o/r/statuses/')).every((x) => x.path.endsWith(s2.headSha)));
+    rmSync(s.root, { recursive: true, force: true });
+    rmSync(s2.root, { recursive: true, force: true });
   }
 
   {

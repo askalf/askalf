@@ -17,8 +17,9 @@ permissions: {}
 
 jobs:
   backfill:
-    # Dispatch only, so only our own branches run here: on askalf-exec, a backfill of the
-    # fleet/verify and fleet/review statuses does not wait on GitHub's hosted queue.
+    # A schedule and a dispatch, both of the default branch's workflow or one of our own branches,
+    # so only our own code runs here: on askalf-exec, a backfill of the fleet/verify and
+    # fleet/review statuses does not wait on GitHub's hosted queue.
     # A fork repository has no askalf-exec runners, so there it runs on GitHub's.
     runs-on: ${{ github.repository == 'askalf/askalf' && fromJSON('["self-hosted","askalf-exec"]') || 'ubuntu-latest' }}
     timeout-minutes: 10
