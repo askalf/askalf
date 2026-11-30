@@ -187,11 +187,15 @@ function git(dir, extra, args, { check = true } = {}) {
 
 /**
  * Merges the base branch into the PR head in a scratch clone at `dir`, resolving receipts
- * conflicts, and pushes the merge commit as a fast-forward of the head branch.
- * `auth` is the http.extraheader value for the remote, or '' for a local one.
+ * conflicts, and pushes the merge commit as a fast-forward of the head branch from `headSha`
+ * exactly: the push holds a lease on the branch at that commit, so a branch that moved after the
+ * fetch, back to an ancestor included, is not pushed over. A push that succeeds therefore replaced
+ * `headSha` and nothing else, which is what lets the caller report it as the head the PR left.
+ * `auth` is the http.extraheader value for the remote, or '' for a local one. `beforePush` is for
+ * tests: it runs after the merge commit is made and before the push.
  * Returns { ok: true, sha, files } or { ok: false, reason, files }.
  */
-export function refreshBranch({ dir, remote, auth = '', headRef, headSha, baseRef, message, dryRun = false }) {
+export function refreshBranch({ dir, remote, auth = '', headRef, headSha, baseRef, message, dryRun = false, beforePush = null }) {
   const extra = auth ? ['-c', `http.extraheader=${auth}`] : [];
   const run = (...args) => git(dir, extra, args).stdout.trim();
   run('init', '-q');
@@ -243,7 +247,8 @@ export function refreshBranch({ dir, remote, auth = '', headRef, headSha, baseRe
   run('commit', '-q', '--no-verify', '-m', message);
   const sha = run('rev-parse', 'HEAD');
   if (dryRun) return { ok: true, sha, files, dryRun: true };
-  const pushed = git(dir, extra, ['push', '-q', remote, `HEAD:refs/heads/${headRef}`], { check: false });
+  beforePush?.();
+  const pushed = git(dir, extra, ['push', '-q', `--force-with-lease=refs/heads/${headRef}:${headSha}`, remote, `HEAD:refs/heads/${headRef}`], { check: false });
   if (pushed.status !== 0) return { ok: false, reason: `the push was rejected: ${pushed.stderr.trim()}`, files };
   return { ok: true, sha, files };
 }
@@ -322,6 +327,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const own = listed.filter((p) => p.state === 'open' && !p.draft && p.head?.repo?.full_name === repo);
   console.log(`${own.length} open PR(s) of our own${dryRun ? ' (dry run)' : ''}`);
 
+  // The head each PR was at before this run pushed to it. A push by this token starts no workflow
+  // run, so no synchronize event tells fleet-status.yml which head the PR left; the lanes below
+  // are given it instead, and compute that head again for whatever PR is still there.
+  const formerHeads = new Map();
   for (const listedPr of own) {
     const p = await readPr(listedPr.number);
     if (p.state !== 'open') continue;
@@ -362,6 +371,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     }
 
     console.log(`#${n}: ${dryRun ? 'would push' : 'pushed'} ${res.sha.slice(0, 7)} merging ${p.base.ref} into ${headRef}${res.files.length ? ` (resolved ${res.files.join(', ')})` : ''}`);
+    if (!dryRun) formerHeads.set(n, p.head.sha);
   }
 
   // A push by this token starts no workflow run. Every open PR whose head is a merge commit this
@@ -406,7 +416,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   for (const p of own) {
     console.log(`== lanes #${p.number}`);
     const r = spawnSync(process.execPath, [...process.execArgv, statusScript, ...(dryRun ? ['--dry-run'] : [])], {
-      env: { ...process.env, GITHUB_TOKEN: token, REPO: repo, PR: String(p.number), HEAD_REPO: '', HEAD_BRANCH: '', TARGET_URL: targetUrl ?? '' },
+      // Per commit, as fleet-status.yml and the backfill report: a head an unapproved PR shares
+      // stays pending. Each PR alone here would turn it green, with no event to put it back.
+      // For a PR this run pushed to, the head it left is computed too (formerHeads).
+      env: { ...process.env, GITHUB_TOKEN: token, REPO: repo, PR: String(p.number), HEAD_REPO: '', HEAD_BRANCH: '', PER_COMMIT: 'true', FORMER_HEAD: formerHeads.get(p.number) ?? '', TARGET_URL: targetUrl ?? '' },
       encoding: 'utf8',
     });
     process.stdout.write(r.stdout);

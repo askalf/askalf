@@ -164,6 +164,18 @@ const show = (bare, ref, path) => sh(bare, 'show', `${ref}:${path}`);
 
 console.log('\n  refreshBranch against a scratch remote');
 {
+  // The branch is reset to an ancestor after the fetch and before the push. The merge commit
+  // would fast-forward from that ancestor, so without a lease the push is taken and the head
+  // recorded as replaced is one the branch was no longer at.
+  const s = scratch();
+  const ancestor = sh(s.bare, 'rev-parse', `${s.headSha}~1`);
+  const r = refreshBranch({ dir: mkdtempSync(join(s.root, 'clone-')), remote: s.bare, headRef: 'receipts-puppeteer', headSha: s.headSha, baseRef: 'main', message: 'm',
+    beforePush: () => sh(s.bare, 'update-ref', 'refs/heads/receipts-puppeteer', ancestor) });
+  check('a branch reset to an ancestor between the fetch and the push is not pushed over: the push holds a lease on the head it read',
+    r.ok === false && /the push was rejected/.test(r.reason) && sh(s.bare, 'rev-parse', 'receipts-puppeteer') === ancestor);
+  rmSync(s.root, { recursive: true, force: true });
+}
+{
   const s = scratch();
   const dir = mkdtempSync(join(s.root, 'clone-'));
   const r = refreshBranch({ dir, remote: s.bare, headRef: 'receipts-puppeteer', headSha: s.headSha, baseRef: 'main', message: mergeMessage({ number: 7, headRef: 'receipts-puppeteer', baseRef: 'main', baseSha: s.baseSha }) });
@@ -317,14 +329,19 @@ console.log('\n  the CLI, end to end, against a stubbed GitHub and a scratch rem
         return json({}, 201);
       }
       if (p === '/repos/o/r') return json({ default_branch: 'main' });
-      if (p.endsWith('/pulls')) return json(fx.pulls.map(withHead));
+      // A pull marked fixed is one this script does not push to (a fork's): it keeps the head
+      // the fixture gives it, in the list and read on its own.
+      if (p.endsWith('/pulls')) return json(fx.pulls.map((x) => (x.fixed ? x : withHead(x))));
+      const fixedPull = fx.pulls.find((x) => x.fixed && new RegExp('[/]pulls[/]' + x.number + '$').test(p));
+      if (fixedPull) return json(fixedPull);
       if (/[/]pulls[/][0-9]+$/.test(p)) { const m = fx.mergeable.length > 1 ? fx.mergeable.shift() : fx.mergeable[0]; return json({ ...withHead(fx.pr), mergeable: m }); }
       if (/[/]commits[/][0-9a-f]+$/.test(p)) { const sha = p.split('/').pop(); return json({ sha, commit: { message: git('log', '-1', '--format=%B', sha), committer: { email: git('log', '-1', '--format=%ce', sha) } } }); }
       if (p.endsWith('/files')) return json(fx.files);
-      if (p.endsWith('/reviews')) return json(fx.reviews ?? []);
+      if (p.endsWith('/reviews')) return json(fx.reviewsOf?.[Number(/[/]pulls[/]([0-9]+)[/]/.exec(p)?.[1] ?? 0)] ?? fx.reviews ?? []);
       if (p.endsWith('/comments')) return json(fx.comments);
       if (p.includes('/rules/branches/')) return json([]);
-      if (p.endsWith('/statuses')) return json(posted.filter((x) => x.path.includes('/statuses/')).reverse());
+      // A head shows the statuses posted on it, and the ones the fixture says it already had.
+      if (p.endsWith('/statuses')) return json([...(fx.seed ?? []), ...posted].filter((x) => x.path.endsWith('/statuses/' + p.split('/').at(-2))).reverse());
       if (p.endsWith('/check-runs')) return json({ check_runs: fx.checkRuns ?? [] });
       if (p.endsWith('/runs')) return json({ workflow_runs: fx.redlineRuns ?? [] });
       return json({ message: 'unexpected ' + p }, 404);
@@ -346,6 +363,36 @@ console.log('\n  the CLI, end to end, against a stubbed GitHub and a scratch rem
   const fixture = (s, over = {}) => ({ bare: s.bare, branch: 'receipts-puppeteer', pr: pr(s), pulls: [pr(s)], mergeable: [null, false], files: [{ filename: 'README.md' }], comments: [], ...over });
   const dispatches = (r) => r.posted.filter((p) => p.path.includes('/dispatches'));
   const CODE = [{ filename: 'README.md' }, { filename: '.github/scripts/x.sh' }];
+
+  {
+    // The head this script's push moves a PR off is computed again for whoever is still there. A
+    // fork PR, approved by Redline, sits at the commit the conflicted bot PR is at; the bot PR has
+    // no verdict, so that commit's review lane is pending. The push takes the bot PR to a new
+    // head and starts no synchronize run, so nothing else would tell the lanes which head it left.
+    const s = scratch();
+    const forkAtOld = { ...pr(s, { number: 8, html_url: 'https://x/pull/8', user: { login: 'contributor' } }), fixed: true,
+      head: { sha: s.headSha, ref: 'fix/typo', repo: { full_name: 'contributor/r' } } };
+    const at = (sha, context, state, description) => ({ path: `/repos/o/r/statuses/${sha}`, context, state, description });
+    const r = run(fixture(s, {
+      pulls: [pr(s), forkAtOld],
+      reviewsOf: { 8: [{ user: { login: REDLINE_LOGIN }, state: 'APPROVED', commit_id: s.headSha, body: 'ok' }] },
+      seed: [at(s.headSha, 'fleet/verify', 'success', 'Not required: docs, assets, .github config or a bot branch'),
+        at(s.headSha, 'fleet/review', 'pending', `Waiting on Redline at ${s.headSha.slice(0, 7)}`)],
+    }), s.bare);
+    const sha = sh(s.bare, 'rev-parse', 'receipts-puppeteer');
+    const onOld = r.posted.filter((x) => x.path === `/repos/o/r/statuses/${s.headSha}`);
+    check('a push by this script hands the lanes the head the PR left: the approved fork PR still there goes green',
+      r.status === 0 && sha !== s.headSha && onOld.map((x) => `${x.context} ${x.state} ${x.description}`).join() === `fleet/review success Redline approved ${s.headSha.slice(0, 7)}`);
+    check('and the pushed PR gets its lanes on the new head',
+      r.posted.filter((x) => x.path === `/repos/o/r/statuses/${sha}`).map((x) => x.context).sort().join() === 'fleet/review,fleet/verify');
+    // A PR this run did not push to has left no head: nothing is posted anywhere but its own.
+    const s2 = scratch();
+    const settled = run(fixture(s2, { mergeable: [true], pulls: [pr(s2), { ...forkAtOld, head: { ...forkAtOld.head, sha: 'e'.repeat(40) } }] }), s2.bare);
+    check('a PR this run did not push to is given no former head',
+      settled.status === 0 && settled.posted.filter((x) => x.path.startsWith('/repos/o/r/statuses/')).every((x) => x.path.endsWith(s2.headSha)));
+    rmSync(s.root, { recursive: true, force: true });
+    rmSync(s2.root, { recursive: true, force: true });
+  }
 
   {
     const s = scratch();
@@ -499,6 +546,12 @@ console.log('\n  fleet-refresh.yml and the test workflow it dispatches');
   const onBlock = (/^on:\n((?:[ \t].*\n|\n)*)/m.exec(y)?.[1] ?? '').replace(/#.*$/gm, '');
   check('runs after a push to main, on a schedule and on demand', /^  push:\n    branches: \[main\]/m.test(onBlock) && /^  schedule:/m.test(onBlock) && /^  workflow_dispatch:/m.test(onBlock));
   check('never on a pull request, so no PR code reaches its write token', !/pull_request|issue_comment|workflow_run/.test(onBlock));
+  // Every writer of the lanes reports the same way. fleet-status.yml and the backfill ask the
+  // action for lanes per commit, so the refresh asks the script for the same.
+  check('the refresh re-posts the lanes per commit, as fleet-status.yml and the backfill do',
+    /^ {10}per-commit: 'true'$/m.test(readFileSync(new URL('../.github/workflows/fleet-status.yml', import.meta.url), 'utf8'))
+    && /^ {10}per-commit: 'true'$/m.test(readFileSync(new URL('../.github/workflows/fleet-status-backfill.yml', import.meta.url), 'utf8'))
+    && /PR: String\(p\.number\), HEAD_REPO: '', HEAD_BRANCH: '', PER_COMMIT: 'true',/.test(readFileSync(new URL('./fleet-refresh.mjs', import.meta.url), 'utf8')));
   check('the checkouts are the default branch\'s script and askalf/ci\'s fleet-status.mjs alone, without credentials',
     (y.match(/uses: \S*checkout/g) ?? []).length === 2 && /ref: \$\{\{ github\.event\.repository\.default_branch \}\}/.test(y)
     && /sparse-checkout: \|\n\s+scripts\/fleet-refresh\.mjs\n\s+\.github\/workflows\/fleet-status\.yml\n/.test(y)
