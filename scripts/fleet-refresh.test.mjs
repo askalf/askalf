@@ -317,14 +317,19 @@ console.log('\n  the CLI, end to end, against a stubbed GitHub and a scratch rem
         return json({}, 201);
       }
       if (p === '/repos/o/r') return json({ default_branch: 'main' });
-      if (p.endsWith('/pulls')) return json(fx.pulls.map(withHead));
+      // A pull marked fixed is one this script does not push to (a fork's): it keeps the head
+      // the fixture gives it, in the list and read on its own.
+      if (p.endsWith('/pulls')) return json(fx.pulls.map((x) => (x.fixed ? x : withHead(x))));
+      const fixedPull = fx.pulls.find((x) => x.fixed && new RegExp('[/]pulls[/]' + x.number + '$').test(p));
+      if (fixedPull) return json(fixedPull);
       if (/[/]pulls[/][0-9]+$/.test(p)) { const m = fx.mergeable.length > 1 ? fx.mergeable.shift() : fx.mergeable[0]; return json({ ...withHead(fx.pr), mergeable: m }); }
       if (/[/]commits[/][0-9a-f]+$/.test(p)) { const sha = p.split('/').pop(); return json({ sha, commit: { message: git('log', '-1', '--format=%B', sha), committer: { email: git('log', '-1', '--format=%ce', sha) } } }); }
       if (p.endsWith('/files')) return json(fx.files);
-      if (p.endsWith('/reviews')) return json(fx.reviews ?? []);
+      if (p.endsWith('/reviews')) return json(fx.reviewsOf?.[Number(/[/]pulls[/]([0-9]+)[/]/.exec(p)?.[1] ?? 0)] ?? fx.reviews ?? []);
       if (p.endsWith('/comments')) return json(fx.comments);
       if (p.includes('/rules/branches/')) return json([]);
-      if (p.endsWith('/statuses')) return json(posted.filter((x) => x.path.includes('/statuses/')).reverse());
+      // A head shows the statuses posted on it, and the ones the fixture says it already had.
+      if (p.endsWith('/statuses')) return json([...(fx.seed ?? []), ...posted].filter((x) => x.path.endsWith('/statuses/' + p.split('/').at(-2))).reverse());
       if (p.endsWith('/check-runs')) return json({ check_runs: fx.checkRuns ?? [] });
       if (p.endsWith('/runs')) return json({ workflow_runs: fx.redlineRuns ?? [] });
       return json({ message: 'unexpected ' + p }, 404);
@@ -346,6 +351,34 @@ console.log('\n  the CLI, end to end, against a stubbed GitHub and a scratch rem
   const fixture = (s, over = {}) => ({ bare: s.bare, branch: 'receipts-puppeteer', pr: pr(s), pulls: [pr(s)], mergeable: [null, false], files: [{ filename: 'README.md' }], comments: [], ...over });
   const dispatches = (r) => r.posted.filter((p) => p.path.includes('/dispatches'));
   const CODE = [{ filename: 'README.md' }, { filename: '.github/scripts/x.sh' }];
+
+  {
+    // The head this script's push moves a PR off is computed again for whoever is still there. A
+    // fork PR, approved by Redline, sits at the commit the conflicted bot PR is at; the bot PR has
+    // no verdict, so that commit's review lane is pending. The push takes the bot PR to a new
+    // head and starts no synchronize run, so nothing else would tell the lanes which head it left.
+    const s = scratch();
+    const forkAtOld = { ...pr(s, { number: 8, html_url: 'https://x/pull/8', user: { login: 'contributor' } }), fixed: true,
+      head: { sha: s.headSha, ref: 'fix/typo', repo: { full_name: 'contributor/r' } } };
+    const at = (sha, context, state, description) => ({ path: `/repos/o/r/statuses/${sha}`, context, state, description });
+    const r = run(fixture(s, {
+      pulls: [pr(s), forkAtOld],
+      reviewsOf: { 8: [{ user: { login: REDLINE_LOGIN }, state: 'APPROVED', commit_id: s.headSha, body: 'ok' }] },
+      seed: [at(s.headSha, 'fleet/verify', 'success', 'Not required: docs, assets, .github config or a bot branch'),
+        at(s.headSha, 'fleet/review', 'pending', `Waiting on Redline at ${s.headSha.slice(0, 7)}`)],
+    }), s.bare);
+    const sha = sh(s.bare, 'rev-parse', 'receipts-puppeteer');
+    const onOld = r.posted.filter((x) => x.path === `/repos/o/r/statuses/${s.headSha}`);
+    check('a push by this script hands the lanes the head the PR left: the approved fork PR still there goes green',
+      r.status === 0 && sha !== s.headSha && onOld.map((x) => `${x.context} ${x.state} ${x.description}`).join() === `fleet/review success Redline approved ${s.headSha.slice(0, 7)}`);
+    check('and the pushed PR gets its lanes on the new head',
+      r.posted.filter((x) => x.path === `/repos/o/r/statuses/${sha}`).map((x) => x.context).sort().join() === 'fleet/review,fleet/verify');
+    // A PR this run did not push to has left no head: nothing is posted anywhere but its own.
+    const s2 = scratch();
+    const settled = run(fixture(s2, { mergeable: [true], pulls: [pr(s2), { ...forkAtOld, head: { ...forkAtOld.head, sha: 'e'.repeat(40) } }] }), s2.bare);
+    check('a PR this run did not push to is given no former head',
+      settled.status === 0 && settled.posted.filter((x) => x.path.startsWith('/repos/o/r/statuses/')).every((x) => x.path.endsWith(s2.headSha)));
+  }
 
   {
     const s = scratch();

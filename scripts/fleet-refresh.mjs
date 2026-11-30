@@ -322,6 +322,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const own = listed.filter((p) => p.state === 'open' && !p.draft && p.head?.repo?.full_name === repo);
   console.log(`${own.length} open PR(s) of our own${dryRun ? ' (dry run)' : ''}`);
 
+  // The head each PR was at before this run pushed to it. A push by this token starts no workflow
+  // run, so no synchronize event tells fleet-status.yml which head the PR left; the lanes below
+  // are given it instead, and compute that head again for whatever PR is still there.
+  const formerHeads = new Map();
   for (const listedPr of own) {
     const p = await readPr(listedPr.number);
     if (p.state !== 'open') continue;
@@ -362,6 +366,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     }
 
     console.log(`#${n}: ${dryRun ? 'would push' : 'pushed'} ${res.sha.slice(0, 7)} merging ${p.base.ref} into ${headRef}${res.files.length ? ` (resolved ${res.files.join(', ')})` : ''}`);
+    if (!dryRun) formerHeads.set(n, p.head.sha);
   }
 
   // A push by this token starts no workflow run. Every open PR whose head is a merge commit this
@@ -408,7 +413,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const r = spawnSync(process.execPath, [...process.execArgv, statusScript, ...(dryRun ? ['--dry-run'] : [])], {
       // Per commit, as fleet-status.yml and the backfill report: a head an unapproved PR shares
       // stays pending. Each PR alone here would turn it green, with no event to put it back.
-      env: { ...process.env, GITHUB_TOKEN: token, REPO: repo, PR: String(p.number), HEAD_REPO: '', HEAD_BRANCH: '', PER_COMMIT: 'true', FORMER_HEAD: '', TARGET_URL: targetUrl ?? '' },
+      // For a PR this run pushed to, the head it left is computed too (formerHeads).
+      env: { ...process.env, GITHUB_TOKEN: token, REPO: repo, PR: String(p.number), HEAD_REPO: '', HEAD_BRANCH: '', PER_COMMIT: 'true', FORMER_HEAD: formerHeads.get(p.number) ?? '', TARGET_URL: targetUrl ?? '' },
       encoding: 'utf8',
     });
     process.stdout.write(r.stdout);
