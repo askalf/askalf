@@ -385,11 +385,14 @@ console.log('\n  the CLI, end to end, against a stubbed GitHub and a scratch rem
       r.status === 0 && sha !== s.headSha && onOld.map((x) => `${x.context} ${x.state} ${x.description}`).join() === `fleet/review success Redline approved ${s.headSha.slice(0, 7)}`);
     check('and the pushed PR gets its lanes on the new head',
       r.posted.filter((x) => x.path === `/repos/o/r/statuses/${sha}`).map((x) => x.context).sort().join() === 'fleet/review,fleet/verify');
-    // A PR this run did not push to has left no head: nothing is posted anywhere but its own.
+    // A PR this run did not push to has left no head: its own head gets its lanes, and nothing is
+    // posted anywhere else. Both halves, so a run that posts nothing at all does not pass.
     const s2 = scratch();
     const settled = run(fixture(s2, { mergeable: [true], pulls: [pr(s2), { ...forkAtOld, head: { ...forkAtOld.head, sha: 'e'.repeat(40) } }] }), s2.bare);
-    check('a PR this run did not push to is given no former head',
-      settled.status === 0 && settled.posted.filter((x) => x.path.startsWith('/repos/o/r/statuses/')).every((x) => x.path.endsWith(s2.headSha)));
+    const settledLanes = settled.posted.filter((x) => x.path.startsWith('/repos/o/r/statuses/'));
+    check('a PR this run did not push to is given no former head: its lanes go on its own head and nowhere else',
+      settled.status === 0 && settledLanes.every((x) => x.path.endsWith(s2.headSha))
+      && settledLanes.map((x) => x.context).sort().join() === 'fleet/review,fleet/verify');
     rmSync(s.root, { recursive: true, force: true });
     rmSync(s2.root, { recursive: true, force: true });
   }
