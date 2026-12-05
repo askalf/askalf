@@ -1,0 +1,15 @@
+{
+  "name": "sightline",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Telemetry integrity: finds where security sources went silent, stopped agreeing, lost events, arrived late or were tampered with.",
+  "type": "module",
+  "bin": { "sightline": "bin/sightline.mjs" },
+  "exports": "./src/index.mjs",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "demo": "node bin/sightline.mjs demo sightline-demo"
+  },
+  "license": "MIT"
+}
