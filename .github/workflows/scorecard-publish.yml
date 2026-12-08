@@ -21,4 +21,4 @@ jobs:
     permissions:
       actions: write # the one dispatch of the Scorecard workflow
     steps:
-      - uses: askalf/ci/actions/scorecard-publish-check@98fcd109276f182dc135112ed6db29642b9b7f57 # main 2026-12-07, askalf/ci#293
+      - uses: askalf/ci/actions/scorecard-publish-check@fbaf53f7768c9d6e7f88fb91144230d56d6d1fc9 # main 2026-12-08, askalf/ci#295
