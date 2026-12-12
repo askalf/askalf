@@ -84,9 +84,9 @@ Pull requests from askalf, reviewed and merged by each project's maintainers. Ev
 
 | Project | The fix |
 |---|---|
-| [fathah/hermes-desktop #976](https://github.com/fathah/hermes-desktop/pull/976) | Token balance formatting now trims trailing zeros exposed by its four-digit fractional cut, including balances below one. |
 | [huggingface_hub #4546](https://github.com/huggingface/huggingface_hub/pull/4546) · [#4896](https://github.com/huggingface/huggingface_hub/pull/4896) | Two Windows long-path bugs in the client the Hugging Face stack is built on: a crash downloading into a deep directory, and a tree cache that silently switched itself off. |
 | [cert-manager/cert-manager #9627](https://github.com/cert-manager/cert-manager/pull/9627) | The Ingress, Gateway and ListenerSet shims added annotation SANs after removing duplicate hosts, so a name in both the hosts and `alt-names`, or a repeated or differently spelled IP address, went onto the Certificate twice; they now deduplicate, comparing IP addresses by parsed value. |
+| [fathah/hermes-desktop #976](https://github.com/fathah/hermes-desktop/pull/976) | Token balance formatting now trims trailing zeros exposed by its four-digit fractional cut, including balances below one. |
 | [redis/ioredis #2196](https://github.com/redis/ioredis/pull/2196) · [#2229](https://github.com/redis/ioredis/pull/2229) | Two client fixes: unsubscribing from the last shard channel took the client out of subscriber mode while its regular channel and pattern subscriptions were still live (and the reverse), so their messages stopped arriving; and a failed database `SELECT` replayed after `reconnectOnError` was an unhandled promise rejection instead of an `error` event. |
 | [erigontech/erigon #24022](https://github.com/erigontech/erigon/pull/24022) | A consensus-layer TTL cache now expires on read instead of running a sweep goroutine, and a peer-refresh loop no longer outlives its owner's context. |
 | [securego/gosec #1746](https://github.com/securego/gosec/pull/1746) | An always-out-of-range index that the G602 analyzer waved through under an equality guard. |
