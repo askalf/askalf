@@ -231,14 +231,13 @@ test('Redline runs one packet per verdict of the day, at its place in the loop',
   assert.ok(!renderCards({ at: new Date(now).toISOString() }, cardsDir)['card-redline.svg'].includes('class="pk"'), 'no feed, no packets');
 });
 
-test('Second Read runs one packet per verdict of its own, and none of Redline\'s', () => {
+test('Second Read pulses once per verdict of its own, and never for Redline\'s', () => {
   const d = liveDay();
   const notes = [...d.activity.notes, { t: 0.3, lane: 'second-approve' }, { t: 0.7, lane: 'second-changes' }];
   const svg = renderCards({ ...d, activity: { ...d.activity, notes } }, cardsDir)['card-second-read.svg'];
-  assert.equal(svg.match(/class="pk"/g).length, 2, 'Redline\'s three verdicts are not this card\'s');
-  assert.equal(svg.match(/class="hit"/g).length, 2);
+  assert.equal(svg.match(/class="hit"/g).length, 2, 'Redline\'s three verdicts are not this card\'s');
   assert.ok(svg.includes(`animation-delay:${(0.7 * LOOP).toFixed(2)}s`));
-  assert.ok(!renderCards(d, cardsDir)['card-second-read.svg'].includes('class="pk"'), 'a day with no second verdict draws no packet');
+  assert.ok(!renderCards(d, cardsDir)['card-second-read.svg'].includes('class="hit"'), 'a day with no second verdict draws no pulse');
   assert.equal(renderCards({ ...d, activity: { ...d.activity, notes } }, cardsDir)['card-redline.svg'].match(/class="pk"/g).length, 3, 'and Redline\'s card draws none of its');
 });
 

@@ -7,6 +7,9 @@ import { renderCard } from './card.mjs';
 import { lifeOf } from './life.mjs';
 import { fmtWait } from './pitlane.mjs';
 
+// The empty glass display every card's art carries in its right third, traced off cards/.
+const GLASS = { x: 1183, y: 36, w: 562, h: 809 };
+
 const num = (v) => (Number.isFinite(v) ? n(v) : null);
 
 // One line under the figures, short enough for the panel: a lead if the card has one, else the
@@ -44,7 +47,7 @@ export function cardSpecs(d) {
   return {
     'ci-wizard': {
       art: 'ci-wizard.jpg',
-      panel: { x: 1220, y: 70, w: 520, h: 745 },
+      panel: GLASS,
       title: 'ci-wizard reads a repository\'s GitHub Actions runs and reports where the time goes. Its first audit found a 9 second job, 79% of it fixed cost, running 1,746 times a week.',
       heading: 'FIRST AUDIT',
       live: false, // a published result, so it wears no live pip
@@ -56,7 +59,7 @@ export function cardSpecs(d) {
     },
     pitlane: {
       art: 'pitlane.jpg',
-      panel: { x: 1200, y: 88, w: 538, h: 692 },
+      panel: GLASS,
       title: `pitlane's self-hosted runners${pitLive ? ', live' : ', last good numbers'}: a job waits ${fmtWait(pit?.p50Ms)} at the median and ${fmtWait(pit?.p90Ms)} at the 90th percentile before a runner starts it.`,
       heading: pitLive ? 'LIVE' : lastGood(pit),
       live: pitLive,
@@ -68,7 +71,7 @@ export function cardSpecs(d) {
     },
     redline: {
       art: 'redline.jpg',
-      panel: { x: 1202, y: 88, w: 536, h: 692 },
+      panel: GLASS,
       title: 'Redline, the review gate every public askalf repository calls, and its verdicts of the day.',
       heading: verdictWindow(d),
       live: Boolean(d.activity) && isLive(d, 'activity'),
@@ -82,7 +85,7 @@ export function cardSpecs(d) {
     // Redline's foot, and shows its own verdicts of the day over its own window.
     'second-read': {
       art: 'second-read.jpg',
-      panel: { x: 1202, y: 88, w: 536, h: 692 },
+      panel: GLASS,
       title: 'Second Read, the second reviewer that reads each head Redline approves for security and supply chain, and its verdicts of the day.',
       heading: verdictWindow(d, 'secondSince'),
       live: Boolean(d.activity) && isLive(d, 'activity'),
@@ -94,8 +97,8 @@ export function cardSpecs(d) {
     },
     dario: {
       art: 'dario-live.jpg',
-      panel: { x: 1202, y: 90, w: 536, h: 688 },
-      title: 'dario puts your Claude and ChatGPT subscriptions behind your coding tools through one local endpoint.',
+      panel: GLASS,
+      title: 'dario puts your Claude, ChatGPT and Grok subscriptions behind your coding tools through one local endpoint.',
       heading: darioLive ? 'LIVE' : lastGood(d.installs || d.github),
       live: darioLive,
       figures: [
