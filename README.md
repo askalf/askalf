@@ -1,10 +1,10 @@
 <picture><source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/askalf/askalf/pulse/hero-phone.svg"><img src="https://raw.githubusercontent.com/askalf/askalf/pulse/hero.svg" alt="askalf. ALF, the violet alien mascot, leans at the window of his orbital workshop above a violet planet, beside the words: I build open source for AI coding. A live line says what the runners did in the last hour." width="100%"></picture>
 
 <p align="center">
-<a href="https://github.com/askalf/dario"><picture><source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/askalf/askalf/pulse/card-dario-phone.svg"><img src="https://raw.githubusercontent.com/askalf/askalf/pulse/card-dario.svg" alt="dario: ALF sits on the relay core of a local endpoint that routes coding tools to Claude, ChatGPT and Grok plans, with API keys last. Below, its live installs and stars." width="49%"></picture></a>
-<a href="https://github.com/askalf/ci-wizard"><picture><source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/askalf/askalf/pulse/card-ci-wizard-phone.svg"><img src="https://raw.githubusercontent.com/askalf/askalf/pulse/card-ci-wizard.svg" alt="ci-wizard: ALF looks through a magnifying lens at a job's timeline of setup, checkout, deps, cache and work. Below, the first audit: a 9 second job, 79 percent of it fixed cost, running 1,746 times a week." width="49%"></picture></a>
+<a href="https://github.com/askalf/dario"><picture><source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/askalf/askalf/pulse/card-dario-phone.svg"><img src="https://raw.githubusercontent.com/askalf/askalf/pulse/card-dario.svg" alt="dario: ALF sits on the relay core of a local endpoint that routes coding tools to Claude, ChatGPT and Grok plans, with API keys last. Below, its live npm installs." width="49%"></picture></a>
+<a href="https://github.com/askalf/ci-wizard"><picture><source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/askalf/askalf/pulse/card-ci-wizard-phone.svg"><img src="https://raw.githubusercontent.com/askalf/askalf/pulse/card-ci-wizard.svg" alt="ci-wizard: ALF looks through a magnifying lens at a job's timeline of setup, checkout, deps, cache and work. Below, the first audit: a 9 second job, 79 percent of it fixed cost." width="49%"></picture></a>
 <a href="https://github.com/askalf/pitlane"><picture><source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/askalf/askalf/pulse/card-pitlane-phone.svg"><img src="https://raw.githubusercontent.com/askalf/askalf/pulse/card-pitlane.svg" alt="pitlane: ALF in a headset with a stopwatch on the pit wall of a launch hangar, five green start lights over the bays. Below, the live queue wait." width="49%"></picture></a>
-<a href="https://github.com/sprayberry-redline"><picture><source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/askalf/askalf/pulse/card-redline-phone.svg"><img src="https://raw.githubusercontent.com/askalf/askalf/pulse/card-redline.svg" alt="Redline: ALF with a clipboard beside a red laser gate, a green crate through it and an amber crate held at it. Below, the last 24 hours of verdicts." width="49%"></picture></a>
+<a href="https://github.com/sprayberry-redline"><picture><source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/askalf/askalf/pulse/card-redline-phone.svg"><img src="https://raw.githubusercontent.com/askalf/askalf/pulse/card-redline.svg" alt="Redline: ALF with a clipboard beside a red laser gate, a green crate through it and an amber crate held at it. Below, the day's approvals." width="49%"></picture></a>
 </p>
 
 - **[dario](https://github.com/askalf/dario)** puts your Claude, ChatGPT and Grok subscriptions behind your coding tools through one local endpoint.
@@ -17,7 +17,7 @@
 **26 fixes merged upstream** into huggingface_hub, undici, ioredis, cert-manager, Puppeteer and more
 
 <details>
-<summary><b>All 26, project by project</b></summary>
+<summary><b>All fixes, project by project</b></summary>
 
 Pull requests from askalf, reviewed and merged by each project's maintainers. Every row links to the merged pull request.
 

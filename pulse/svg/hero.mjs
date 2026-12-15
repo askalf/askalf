@@ -16,8 +16,10 @@ const EYES = [[1297, 327, 47, 44, 0], [1505, 363, 53, 45, 0]];
 const WORDMARK = { x: 100, y: 70, w: 680, h: 175 };
 // The glass plate the type sits on, over the dark wall at the lower left, and the band it moves to
 // under the art on a phone.
-const PLATE = { w: 800, h: 252 };
+export const PLATE = { w: 872, h: 252, pad: 42 };
 const PHONE_BAND = 410;
+// Type sizes, and where the live line starts on the plate, after its pip.
+export const HERO_TYPE = { wide: { says: 62, line: 25, lineX: 76 }, phone: { says: 130, line: 56 } };
 
 // The line under the wordmark: what the runners did in the last hour, both numbers from that hour.
 export function heroLine(d) {
@@ -29,9 +31,10 @@ export function heroLine(d) {
 // What askalf is, in two lines, then the live line. Over the art they sit on the glass plate; a
 // phone shows the hero at a fifth of its size, where that type is unreadable, so there they move to
 // a band of their own below it.
-const SAYS = ['I build open source', 'for AI coding.'];
+export const SAYS = ['I build open source', 'for AI coding.'];
 
 function heroType(line, phone) {
+  const t = phone ? HERO_TYPE.phone : HERO_TYPE.wide;
   const font = MONO.replace(/"/g, '&quot;');
   const says = (x, y, size, step, anchor) => SAYS.map((t, i) => `<text x="${x}" y="${y + i * step}" ${anchor}font-family="${font}" font-size="${size}" font-weight="700" fill="${C.text}">${t}</text>`).join('\n  ');
   if (!phone) {
@@ -40,13 +43,13 @@ function heroType(line, phone) {
   <rect width="${PLATE.w}" height="${h}" rx="24" fill="${C.panel}" fill-opacity=".84"/>
   <rect width="${PLATE.w}" height="${h}" rx="24" fill="none" stroke="url(#plateEdge)" stroke-width="3" opacity=".6" filter="url(#plateGlow)"/>
   <rect width="${PLATE.w}" height="${h}" rx="24" fill="none" stroke="url(#plateEdge)" stroke-width="2"/>
-  ${says(42, 84, 62, 74, '')}
-  ${line ? `<g transform="translate(52 214)"><circle class="pip" r="8" fill="${C.allow}"/><text x="24" y="10" font-family="${font}" font-size="28" fill="${C.lilac}">${esc(line)}</text></g>` : ''}
+  ${says(PLATE.pad, 84, t.says, 74, '')}
+  ${line ? `<g transform="translate(52 214)"><circle class="pip" r="8" fill="${C.allow}"/><text x="${t.lineX - 52}" y="9" font-family="${font}" font-size="${t.line}" fill="${C.lilac}">${esc(line)}</text></g>` : ''}
 </g>`;
   }
   return `<rect y="797" width="1774" height="90" fill="url(#fade)"/><rect y="886" width="1774" height="${PHONE_BAND + 1}" fill="${ART_BG}"/>
-${says(887, 887 + 110, 130, 146, 'text-anchor="middle" ')}
-${line ? `<text x="887" y="${887 + 360}" text-anchor="middle" font-family="${font}" font-size="58" fill="${C.lilac}">${esc(line)}</text>` : ''}`;
+${says(887, 887 + 110, t.says, 146, 'text-anchor="middle" ')}
+${line ? `<text x="887" y="${887 + 360}" text-anchor="middle" font-family="${font}" font-size="${t.line}" fill="${C.lilac}">${esc(line)}</text>` : ''}`;
 }
 
 export function renderHero({ heroPath, d, phone = false }) {

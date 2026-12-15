@@ -7,7 +7,7 @@ import { OWN, inReviewFrom, recentEvents, tallyPerDay, pitlaneFrom, notesFrom, f
 import { renderScore, LANES, LOOP } from './svg/score.mjs';
 import { renderCards, cardSpecs } from './svg/cards.mjs';
 import { EDGE, COL_2, TILE_W, TYPE } from './svg/card.mjs';
-import { renderHero, heroLine } from './svg/hero.mjs';
+import { renderHero, heroLine, PLATE, HERO_TYPE, SAYS } from './svg/hero.mjs';
 import { renderOrbit } from './svg/orbit.mjs';
 import { renderPitlane, fmtWait } from './svg/pitlane.mjs';
 
@@ -280,9 +280,26 @@ test('the hero states the last hour only when the runners answered', () => {
   assert.equal(heroLine({}), null);
   const wide = renderHero({ heroPath, d });
   const phone = renderHero({ heroPath, d, phone: true });
-  for (const svg of [wide, phone]) assert.ok(svg.includes('12 jobs in the last hour'));
+  for (const svg of [wide, phone]) {
+    assert.ok(svg.includes('12 jobs in the last hour'));
+    for (const t of ['I build open source', 'for AI coding.']) assert.ok(svg.includes(`>${t}</text>`), t);
+  }
   assert.ok(phone.includes('viewBox="0 0 1774 1297"'), 'the type gets a band of its own on a phone');
   assert.doesNotMatch(renderHero({ heroPath, d: {} }), /jobs in the last hour/);
+});
+
+test('the longest hero line stays on its plate, and on the phone band', () => {
+  const d = liveDay();
+  const glyph = 0.61; // the widest monospace stack in kit.mjs
+  const line = heroLine({ ...d, pitlane: { ...d.pitlane, lastHourJobs: 9999, lastHourP50Ms: 3_599_000 } });
+  assert.equal(line, '9,999 jobs in the last hour · 59m 59s median wait');
+  const { wide, phone } = HERO_TYPE;
+  assert.ok(wide.lineX + line.length * wide.line * glyph <= PLATE.w - PLATE.pad, 'live line on the plate');
+  assert.ok(line.length * phone.line * glyph <= 1774 - 2 * PLATE.pad, 'live line on the phone band');
+  for (const t of SAYS) {
+    assert.ok(PLATE.pad + t.length * wide.says * glyph <= PLATE.w - PLATE.pad, t);
+    assert.ok(t.length * phone.says * glyph <= 1774 - 2 * PLATE.pad, t);
+  }
 });
 
 test('every phone panel is drawn for a phone, with the same numbers', () => {
