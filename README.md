@@ -1,17 +1,8 @@
-<picture><source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/askalf/askalf/pulse/hero-phone.svg"><img src="https://raw.githubusercontent.com/askalf/askalf/pulse/hero.svg" alt="askalf. ALF, the violet alien mascot, blinks beside the askalf wordmark while signal runs along neon circuit lines, above a live line of what the runners did in the last hour." width="100%"></picture>
-
-<a href="https://pitlane.askalf.org/"><picture><source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/askalf/askalf/pulse/pitlane-phone.svg"><img src="https://raw.githubusercontent.com/askalf/askalf/pulse/pitlane.svg" alt="pitlane's timing board, live: how long a job waits before one of our runners starts it, median and 90th percentile against their targets, the jobs run in the last 24 hours, and a verdict." width="100%"></picture></a>
-
-<picture>
-  <source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/askalf/askalf/pulse/score-phone.svg">
-  <img src="https://raw.githubusercontent.com/askalf/askalf/pulse/score.svg" alt="The last 24 hours of the operation, played back: pitlane's jobs for each hour, and every public push, Redline verdict, merge and release as a mark at the moment it happened." width="100%">
-</picture>
-
-<div align="center"><sub>Not an animation of a day. This day: every mark above is one real public event, and the page redraws itself every hour.</sub></div>
+<picture><source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/askalf/askalf/pulse/hero-phone.svg"><img src="https://raw.githubusercontent.com/askalf/askalf/pulse/hero.svg" alt="askalf. ALF, the violet alien mascot, leans at the window of his orbital workshop above a violet planet, beside the askalf wordmark and a live line of what the runners did in the last hour." width="100%"></picture>
 
 ---
 
-<a href="https://github.com/askalf/ci-wizard"><picture><source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/askalf/askalf/pulse/card-ci-wizard-phone.svg"><img src="https://raw.githubusercontent.com/askalf/askalf/pulse/card-ci-wizard.svg" alt="ci-wizard: ALF looks through a magnifying lens at a job's timeline of setup, checkout, deps, cache and work. Its panel shows the first audit: a 9 second job, 79 percent of it fixed cost, running 1,746 times a week." width="100%"></picture></a>
+<a href="https://github.com/askalf/ci-wizard"><picture><source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/askalf/askalf/pulse/card-ci-wizard-phone.svg"><img src="https://raw.githubusercontent.com/askalf/askalf/pulse/card-ci-wizard.svg" alt="ci-wizard: in the workshop's observatory, ALF looks through a magnifying lens at a job's timeline of setup, checkout, deps, cache and work. Its panel shows the first audit: a 9 second job, 79 percent of it fixed cost, running 1,746 times a week." width="100%"></picture></a>
 
 **[ci-wizard](https://github.com/askalf/ci-wizard)** reads a repository's GitHub Actions runs and reports where the time goes and what to fix first. Read-only, nothing to install. [What a report looks like](https://github.com/askalf/ci-wizard#what-a-report-looks-like), from a run on our own CI.
 
@@ -31,7 +22,7 @@ Its first audit was of our own CI. On [dario](https://github.com/askalf/dario), 
 
 </details>
 
-<a href="https://github.com/askalf/pitlane"><picture><source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/askalf/askalf/pulse/card-pitlane-phone.svg"><img src="https://raw.githubusercontent.com/askalf/askalf/pulse/card-pitlane.svg" alt="pitlane: ALF in a headset with a stopwatch in a neon pit lane. Its panel shows the live queue wait." width="100%"></picture></a>
+<a href="https://github.com/askalf/pitlane"><picture><source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/askalf/askalf/pulse/card-pitlane-phone.svg"><img src="https://raw.githubusercontent.com/askalf/askalf/pulse/card-pitlane.svg" alt="pitlane: ALF in a headset with a stopwatch on the pit wall of a launch hangar, five green start lights over the bays and a runner ship launching. Its panel shows the live queue wait." width="100%"></picture></a>
 
 **[pitlane](https://github.com/askalf/pitlane)** is the lab where the method is proven: self-hosted, ephemeral GitHub Actions runners that publish their times live. [The write-up](https://sprayberrylabs.com/ci) covers what the slow tail was and what it took.
 
@@ -42,7 +33,7 @@ Its goal is the fastest, most stable and most secure runners there are. A goal i
 
 | Goal | Target | Receipt |
 |---|---|---|
-| Fast | A job waits under 5 s at the median and under 30 s at the 90th percentile before a runner starts it. | The board above, redrawn hourly from [pitlane.askalf.org](https://pitlane.askalf.org/) and its [JSON](https://pitlane.askalf.org/stats.json). |
+| Fast | A job waits under 5 s at the median and under 30 s at the 90th percentile before a runner starts it. | The board under Live from the workshop, redrawn hourly from [pitlane.askalf.org](https://pitlane.askalf.org/) and its [JSON](https://pitlane.askalf.org/stats.json). |
 | Stable | Zero failures caused by the runner and zero jobs sharing a workspace. Every runner is ephemeral: one job, then a fresh registration, scaled to zero when idle. | [What it aims at](https://github.com/askalf/pitlane#what-it-aims-at) and [how it works](https://github.com/askalf/pitlane#how-it-works). |
 | Secure | Each runner row is its own account with its own tool cache, and only a lane's rows can read that lane's keys. Releases are source tarballs attested through GitHub OIDC. | [Isolation](https://github.com/askalf/pitlane/blob/main/docs/isolation.md), and `gh attestation verify pitlane-<version>.tar.gz --owner askalf` on [a release](https://github.com/askalf/pitlane/releases). |
 
@@ -52,18 +43,18 @@ pitlane is the runner stack behind the askalf projects' CI. The write-up of what
 
 </details>
 
-<a href="https://github.com/sprayberry-redline"><picture><source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/askalf/askalf/pulse/card-redline-phone.svg"><img src="https://raw.githubusercontent.com/askalf/askalf/pulse/card-redline.svg" alt="Redline: ALF with a clipboard beside a red gate, an approved packet through it and a changes requested packet held at it. Its panel shows the last 24 hours of verdicts." width="100%"></picture></a>
+<a href="https://github.com/sprayberry-redline"><picture><source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/askalf/askalf/pulse/card-redline-phone.svg"><img src="https://raw.githubusercontent.com/askalf/askalf/pulse/card-redline.svg" alt="Redline: ALF with a clipboard beside a red laser gate in an airlock corridor, a green crate through it and an amber crate held at it. Its panel shows the last 24 hours of verdicts." width="100%"></picture></a>
 
 **[Redline](https://github.com/sprayberry-redline)** is the gate every fix lands through: a gating code review that every public askalf repository calls.
 
-<a href="https://github.com/askalf/dario"><picture><source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/askalf/askalf/pulse/card-dario-phone.svg"><img src="https://raw.githubusercontent.com/askalf/askalf/pulse/card-dario.svg" alt="dario: ALF sits on a local endpoint that routes coding tools to Claude and ChatGPT plans. Its panel shows live installs and stars." width="100%"></picture></a>
+<a href="https://github.com/askalf/dario"><picture><source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/askalf/askalf/pulse/card-dario-phone.svg"><img src="https://raw.githubusercontent.com/askalf/askalf/pulse/card-dario.svg" alt="dario: ALF sits on the relay core of a local endpoint that routes coding tools to Claude, ChatGPT and Grok plans, with API keys last. Its panel shows live installs and stars." width="100%"></picture></a>
 
-**[dario](https://github.com/askalf/dario)** puts your Claude and ChatGPT subscriptions behind your coding tools through one local endpoint.
+**[dario](https://github.com/askalf/dario)** puts your Claude, ChatGPT and Grok subscriptions behind your coding tools through one local endpoint.
 
 <details>
 <summary><b>What it does</b></summary>
 
-Claude Code, Cursor, Cline, Aider, Codex CLI and the Agent SDK all talk to it. Either plan answers either wire shape, with failover between them, session-sticky multi-seat pooling, and one key per developer with a daily budget. Unattended watchers track Claude Code's request shape ([what they watch](https://github.com/askalf/dario/blob/master/docs/tracking-claude-code.md)). Zero runtime dependencies ([package.json](https://github.com/askalf/dario/blob/master/package.json)).
+Claude Code, Grok Build (Cursor's new name), Cline, Aider, Codex CLI and the Agent SDK all talk to it. A Claude or ChatGPT plan answers either wire shape, with failover between them; a Grok plan (SuperGrok or X Premium) serves the OpenAI endpoint; and a metered API key can sit last in the chain. Session-sticky multi-seat pooling, and one key per developer with a daily budget. Unattended watchers track Claude Code's request shape ([what they watch](https://github.com/askalf/dario/blob/master/docs/tracking-claude-code.md)). Zero runtime dependencies ([package.json](https://github.com/askalf/dario/blob/master/package.json)).
 
 Releases publish from CI through npm trusted publishing, with SLSA provenance and no long-lived token.
 
@@ -112,6 +103,17 @@ Pull requests from askalf, reviewed and merged by each project's maintainers. Ev
 Also shipped by maintainers from our reports: [GAM-team/GAM #1992](https://github.com/GAM-team/GAM/pull/1992), added by hand in GAM 7.48.14, and [huggingface_hub #4908](https://github.com/huggingface/huggingface_hub/pull/4908), re-landed as #4937 with credit.
 
 </details>
+
+## Live from the workshop
+
+<a href="https://pitlane.askalf.org/"><picture><source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/askalf/askalf/pulse/pitlane-phone.svg"><img src="https://raw.githubusercontent.com/askalf/askalf/pulse/pitlane.svg" alt="pitlane's timing board, live: how long a job waits before one of our runners starts it, median and 90th percentile against their targets, the jobs run in the last 24 hours, and a verdict." width="100%"></picture></a>
+
+<picture>
+  <source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/askalf/askalf/pulse/score-phone.svg">
+  <img src="https://raw.githubusercontent.com/askalf/askalf/pulse/score.svg" alt="The last 24 hours of the operation, played back: pitlane's jobs for each hour, and every public push, Redline verdict, merge and release as a mark at the moment it happened." width="100%">
+</picture>
+
+<div align="center"><sub>Not an animation of a day. This day: every mark above is one real public event, and the page redraws itself every hour.</sub></div>
 
 ## How it runs
 

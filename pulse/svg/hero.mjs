@@ -1,26 +1,22 @@
-// The hero, alive: the same art as hero.jpg, with signal running through the
-// circuit lines into the wordmark and on to ALF, antennae that breathe, a
-// shimmer across the letters, and a blink. Pure CSS animation, so it runs
-// inside GitHub's <img> sandbox and stops for prefers-reduced-motion.
+// The hero, alive: the same art as hero.jpg, ALF at the window of the orbital workshop. A glint
+// runs the satellite ring, the launching ships' engines flare, the console's hologram breathes, the
+// antennae glow, the wordmark shimmers, and ALF blinks. Pure CSS animation, so it runs inside
+// GitHub's <img> sandbox and stops for prefers-reduced-motion.
 import { readFileSync } from 'node:fs';
 import { C, ART_BG, MONO, esc, n, isLive } from './kit.mjs';
 import { fmtWait } from './pitlane.mjs';
 
-// Circuit lines traced off hero.jpg (1774×887 pixel space).
-const INBOUND = [ // left edge to wordmark
-  'M0 256H145C200 256 200 352 255 352H265',
-  'M0 320H80C135 320 135 385 190 385H248',
-  'M0 406H247',
-  'M0 501H80C150 501 150 421 215 421H249',
-];
-const OUTBOUND = [ // wordmark to ALF
-  'M980 384H1012C1065 384 1065 307 1118 307H1183',
-  'M978 408H1062C1115 408 1115 469 1168 469H1205',
-  'M976 424H1018C1068 424 1068 538 1118 538H1183',
-];
-const ANTENNAE = [[1262.5, 101], [1624, 137.5]];
+// Traced off hero.jpg (1774×887 pixel space).
+const RING = 'M430 470C600 330 900 212 1300 178'; // the satellite ring, from the planet's edge to ALF
+const ENGINES = [[925, 448, 1.4], [826, 490, 1]]; // the two launching ships' engines: x, y, size
+const CONSOLE = [1080, 722]; // the hologram disc under ALF's hand
+const ANTENNAE = [[1299, 67], [1629, 119]];
 // Eye openings: [cx, cy, rx, ry, tilt°]
-const EYES = [[1280, 390, 57, 57, 0], [1514, 416, 63, 58, -8]];
+const EYES = [[1297, 327, 47, 44, 0], [1505, 363, 53, 45, 0]];
+const WORDMARK = { x: 100, y: 70, w: 680, h: 175 };
+// The glass plate the two lines of type sit on, over the dark wall at the lower left, in the same
+// glass as the cards' displays.
+const PLATE = { w: 800, h: 176 };
 
 // The line under the wordmark: what the runners did in the last hour, both numbers from that hour.
 export function heroLine(d) {
@@ -34,8 +30,13 @@ export function heroLine(d) {
 function heroType(line, phone) {
   const font = MONO.replace(/"/g, '&quot;');
   if (!phone) {
-    return `<text x="268" y="548" font-family="${font}" font-size="46" font-weight="600" fill="${C.text}">I find where CI time goes.</text>
-${line ? `<g transform="translate(278 606)"><circle class="pip" r="9" fill="${C.allow}"/><text x="26" y="11" font-family="${font}" font-size="32" fill="${C.lilac}">${esc(line)}</text></g>` : ''}`;
+    return `<g transform="translate(56 648)">
+  <rect width="${PLATE.w}" height="${PLATE.h}" rx="24" fill="${C.panel}" fill-opacity=".84"/>
+  <rect width="${PLATE.w}" height="${PLATE.h}" rx="24" fill="none" stroke="url(#plateEdge)" stroke-width="3" opacity=".6" filter="url(#plateGlow)"/>
+  <rect width="${PLATE.w}" height="${PLATE.h}" rx="24" fill="none" stroke="url(#plateEdge)" stroke-width="2"/>
+  <text x="40" y="${line ? 72 : 96}" font-family="${font}" font-size="42" font-weight="600" fill="${C.text}">I find where CI time goes.</text>
+  ${line ? `<g transform="translate(50 126)"><circle class="pip" r="8" fill="${C.allow}"/><text x="24" y="10" font-family="${font}" font-size="27" fill="${C.lilac}">${esc(line)}</text></g>` : ''}
+</g>`;
   }
   return `<rect y="797" width="1774" height="90" fill="url(#fade)"/><rect y="886" width="1774" height="241" fill="${ART_BG}"/>
 <text x="887" y="${887 + 92}" text-anchor="middle" font-family="${font}" font-size="96" font-weight="600" fill="${C.text}">I find where CI time goes.</text>
@@ -45,11 +46,8 @@ ${line ? `<text x="887" y="${887 + 196}" text-anchor="middle" font-family="${fon
 export function renderHero({ heroPath, d, phone = false }) {
   const line = heroLine(d);
   const jpg = readFileSync(heroPath).toString('base64');
-  const streak = (d, i, dir, n) => {
-    const dur = dir === 'in' ? 3.6 : 3.0;
-    const delay = dir === 'in' ? (i * 0.9) % dur : 1.8 + i * 0.7;
-    return `<path class="streak ${dir}" d="${d}" pathLength="1000" style="animation-duration:${dur}s;animation-delay:${delay.toFixed(2)}s"/>`;
-  };
+  const glints = [0, 2.6].map((delay) => `<path class="glint" d="${RING}" pathLength="1000" style="animation-delay:${delay}s"/>`).join('');
+  const engines = ENGINES.map(([x, y, k], i) => `<circle class="engine" cx="${x}" cy="${y}" r="${(26 * k).toFixed(0)}" fill="url(#flame)" style="transform-origin:${x}px ${y}px;animation-delay:${(i * 0.45).toFixed(2)}s"/>`).join('');
   const lids = EYES.map(([cx, cy, rx, ry, t], i) => `
     <clipPath id="eye${i}"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${t} ${cx} ${cy})"/></clipPath>
     `).join('');
@@ -65,21 +63,23 @@ export function renderHero({ heroPath, d, phone = false }) {
   // Twinkling dust in the empty dark field, placed deterministically.
   let seed = 7;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const dust = Array.from({ length: 34 }, () => {
+  const dust = Array.from({ length: 24 }, () => {
     let x, y;
     do { x = rnd() * 1774; y = rnd() * 887; }
-    while ((x > 240 && x < 1000 && y > 280 && y < 620) || (x > 1130 && y > 60));
+    while (x > 1150 || y > 560 || (x < 900 && y < 400) || (x > 380 && y > 330));
     return `<circle class="dust" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(0.8 + rnd() * 1.6).toFixed(1)}" style="animation-delay:-${(rnd() * 6).toFixed(2)}s;animation-duration:${(3 + rnd() * 4).toFixed(2)}s"/>`;
   }).join('');
 
   const h = phone ? 887 + 240 : 887;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1774 ${h}" width="1774" height="${h}" role="img" aria-labelledby="t">
-<title id="t">askalf. ALF, the violet alien mascot, blinks beside the askalf wordmark while signal runs along neon circuit lines.</title>
+<title id="t">askalf. ALF, the violet alien mascot, leans at the window of his orbital workshop above a violet planet, beside the askalf wordmark.</title>
 <style>
-  .streak { fill: none; stroke-linecap: round; stroke-dasharray: 70 2000; stroke-dashoffset: 70; opacity: 0; animation-name: run; animation-timing-function: cubic-bezier(.45,.05,.55,.95); animation-iteration-count: infinite; filter: url(#glow); }
-  .streak.in { stroke: #f5d0fe; stroke-width: 5; }
-  .streak.out { stroke: #e9d5ff; stroke-width: 4; }
-  @keyframes run { 0% { stroke-dashoffset: 70; opacity: 0 } 8% { opacity: 1 } 80% { opacity: 1 } 100% { stroke-dashoffset: -1000; opacity: 0 } }
+  .glint { fill: none; stroke: #fdf4ff; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 40 2000; stroke-dashoffset: 40; opacity: 0; animation: run 5.2s cubic-bezier(.45,.05,.55,.95) infinite; filter: url(#glow); }
+  @keyframes run { 0% { stroke-dashoffset: 40; opacity: 0 } 8% { opacity: 1 } 80% { opacity: 1 } 100% { stroke-dashoffset: -1000; opacity: 0 } }
+  .engine { mix-blend-mode: screen; animation: engine .9s ease-in-out infinite alternate; }
+  @keyframes engine { from { opacity: .45; transform: scale(.8) } to { opacity: 1; transform: scale(1.15) } }
+  .holo { mix-blend-mode: screen; animation: holo 3.4s ease-in-out infinite; }
+  @keyframes holo { 0%,100% { opacity: .2 } 50% { opacity: .85 } }
   .bulb { mix-blend-mode: screen; animation: breathe 2.6s ease-in-out infinite; opacity: .35 }
   @keyframes breathe { 0%,100% { opacity: .25; transform: scale(.85) } 50% { opacity: .95; transform: scale(1.08) } }
   .lid { transform: scaleY(0); animation: blink 6.4s infinite; }
@@ -95,18 +95,24 @@ export function renderHero({ heroPath, d, phone = false }) {
 <defs>
   <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   <radialGradient id="halo"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="#f0abfc" stop-opacity=".7"/><stop offset="1" stop-color="#c026d3" stop-opacity="0"/></radialGradient>
-  <radialGradient id="skin" cx=".5" cy=".62" r=".62"><stop offset="0" stop-color="#8440dc"/><stop offset=".6" stop-color="#6c2ec6"/><stop offset="1" stop-color="#3f168e"/></radialGradient>
+  <radialGradient id="skin" cx=".5" cy=".62" r=".62"><stop offset="0" stop-color="#9634ee"/><stop offset=".6" stop-color="#7420d4"/><stop offset="1" stop-color="#4a0fa0"/></radialGradient>
   <filter id="soft" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="14"/></filter>
   <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ART_BG}" stop-opacity="0"/><stop offset="1" stop-color="${ART_BG}"/></linearGradient>
   <filter id="lidsoft"><feGaussianBlur stdDeviation="1.2"/></filter>
   <filter id="bright" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  .3 .5 .2 0 -.55"/><feComponentTransfer><feFuncA type="linear" slope="3"/></feComponentTransfer></filter>
-  <mask id="letters" maskUnits="userSpaceOnUse" x="250" y="280" width="740" height="330"><use href="#img" filter="url(#bright)"/></mask>
+  <mask id="letters" maskUnits="userSpaceOnUse" x="${WORDMARK.x}" y="${WORDMARK.y}" width="${WORDMARK.w}" height="${WORDMARK.h}"><use href="#img" filter="url(#bright)"/></mask>
+  <radialGradient id="flame"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" stop-color="#f0abfc" stop-opacity=".75"/><stop offset="1" stop-color="#c026d3" stop-opacity="0"/></radialGradient>
+  <radialGradient id="disc"><stop offset="0" stop-color="#f5d0fe" stop-opacity=".9"/><stop offset=".5" stop-color="#e879f9" stop-opacity=".35"/><stop offset="1" stop-color="#c026d3" stop-opacity="0"/></radialGradient>
+  <linearGradient id="plateEdge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C.violet}"/><stop offset="1" stop-color="${C.magenta}"/></linearGradient>
+  <filter id="plateGlow" x="-5%" y="-10%" width="110%" height="120%"><feGaussianBlur stdDeviation="5"/></filter>
   ${lids}
 </defs>
 <image id="img" href="data:image/jpeg;base64,${jpg}" width="1774" height="887"/>
 <g>${dust}</g>
-<g class="aura" filter="url(#soft)" style="mix-blend-mode:screen"><rect x="250" y="280" width="740" height="330" fill="#c084fc" mask="url(#letters)"/></g>
-<g>${INBOUND.map((d, i) => streak(d, i, 'in')).join('')}${OUTBOUND.map((d, i) => streak(d, i, 'out')).join('')}</g>
+<g class="aura" filter="url(#soft)" style="mix-blend-mode:screen"><rect x="${WORDMARK.x}" y="${WORDMARK.y}" width="${WORDMARK.w}" height="${WORDMARK.h}" fill="#c084fc" mask="url(#letters)"/></g>
+<g>${glints}</g>
+<g>${engines}</g>
+<ellipse class="holo" cx="${CONSOLE[0]}" cy="${CONSOLE[1]}" rx="92" ry="26" fill="url(#disc)"/>
 <g>${bulbs}</g>
 <g>${lidShapes}</g>
 ${heroType(line, phone)}
