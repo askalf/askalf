@@ -1,4 +1,4 @@
-// What makes a card breathe. On every card ALF blinks and the antennae glow, and the art then moves
+// What makes a tile breathe. On every card ALF blinks and the antennae glow, and the art then moves
 // the way that product works. Where the art can carry a real count it does: on Redline one packet
 // reaches the gate per verdict of the day, at the hour it was given, and on pitlane one light runs
 // per job of the last hour, up to MAX_LIGHTS. CSS only, which is all GitHub's <img> sandbox allows, and
@@ -169,7 +169,7 @@ ${IN.map((d, i) => streak(d, { dur: 3, delay: i * 0.5 })).join('')}${OUT.map((d,
 
 const CARDS = { 'ci-wizard': ciWizard, pitlane, redline, 'second-read': secondRead, dario };
 
-// One card's moving layers: { css, defs, over } to lay over the art and under the figures.
+// One card's moving layers: { css, defs, over } to lay over the art and under the strip.
 export function lifeOf(name, d) {
   const l = CARDS[name](d);
   const { clips, shapes } = lids(l.eyes);
