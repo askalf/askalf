@@ -14,9 +14,10 @@ const ANTENNAE = [[1299, 67], [1629, 119]];
 // Eye openings: [cx, cy, rx, ry, tilt°]
 const EYES = [[1297, 327, 47, 44, 0], [1505, 363, 53, 45, 0]];
 const WORDMARK = { x: 100, y: 70, w: 680, h: 175 };
-// The glass plate the two lines of type sit on, over the dark wall at the lower left, in the same
-// glass as the cards' displays.
-const PLATE = { w: 800, h: 176 };
+// The glass plate the type sits on, over the dark wall at the lower left, and the band it moves to
+// under the art on a phone.
+const PLATE = { w: 800, h: 252 };
+const PHONE_BAND = 410;
 
 // The line under the wordmark: what the runners did in the last hour, both numbers from that hour.
 export function heroLine(d) {
@@ -25,22 +26,27 @@ export function heroLine(d) {
   return `${n(p.lastHourJobs)} jobs in the last hour · ${fmtWait(p.lastHourP50Ms)} median wait`;
 }
 
-// The two lines of type. Over the art they sit under the wordmark; a phone shows the hero at a fifth
-// of its size, where that type is unreadable, so there they move to a band of their own below it.
+// What askalf is, in two lines, then the live line. Over the art they sit on the glass plate; a
+// phone shows the hero at a fifth of its size, where that type is unreadable, so there they move to
+// a band of their own below it.
+const SAYS = ['I build open source', 'for AI coding.'];
+
 function heroType(line, phone) {
   const font = MONO.replace(/"/g, '&quot;');
+  const says = (x, y, size, step, anchor) => SAYS.map((t, i) => `<text x="${x}" y="${y + i * step}" ${anchor}font-family="${font}" font-size="${size}" font-weight="700" fill="${C.text}">${t}</text>`).join('\n  ');
   if (!phone) {
-    return `<g transform="translate(56 648)">
-  <rect width="${PLATE.w}" height="${PLATE.h}" rx="24" fill="${C.panel}" fill-opacity=".84"/>
-  <rect width="${PLATE.w}" height="${PLATE.h}" rx="24" fill="none" stroke="url(#plateEdge)" stroke-width="3" opacity=".6" filter="url(#plateGlow)"/>
-  <rect width="${PLATE.w}" height="${PLATE.h}" rx="24" fill="none" stroke="url(#plateEdge)" stroke-width="2"/>
-  <text x="40" y="${line ? 72 : 96}" font-family="${font}" font-size="42" font-weight="600" fill="${C.text}">I find where CI time goes.</text>
-  ${line ? `<g transform="translate(50 126)"><circle class="pip" r="8" fill="${C.allow}"/><text x="24" y="10" font-family="${font}" font-size="27" fill="${C.lilac}">${esc(line)}</text></g>` : ''}
+    const h = line ? PLATE.h : PLATE.h - 62;
+    return `<g transform="translate(56 ${831 - h})">
+  <rect width="${PLATE.w}" height="${h}" rx="24" fill="${C.panel}" fill-opacity=".84"/>
+  <rect width="${PLATE.w}" height="${h}" rx="24" fill="none" stroke="url(#plateEdge)" stroke-width="3" opacity=".6" filter="url(#plateGlow)"/>
+  <rect width="${PLATE.w}" height="${h}" rx="24" fill="none" stroke="url(#plateEdge)" stroke-width="2"/>
+  ${says(42, 84, 62, 74, '')}
+  ${line ? `<g transform="translate(52 214)"><circle class="pip" r="8" fill="${C.allow}"/><text x="24" y="10" font-family="${font}" font-size="28" fill="${C.lilac}">${esc(line)}</text></g>` : ''}
 </g>`;
   }
-  return `<rect y="797" width="1774" height="90" fill="url(#fade)"/><rect y="886" width="1774" height="241" fill="${ART_BG}"/>
-<text x="887" y="${887 + 92}" text-anchor="middle" font-family="${font}" font-size="96" font-weight="600" fill="${C.text}">I find where CI time goes.</text>
-${line ? `<text x="887" y="${887 + 196}" text-anchor="middle" font-family="${font}" font-size="58" fill="${C.lilac}">${esc(line)}</text>` : ''}`;
+  return `<rect y="797" width="1774" height="90" fill="url(#fade)"/><rect y="886" width="1774" height="${PHONE_BAND + 1}" fill="${ART_BG}"/>
+${says(887, 887 + 110, 130, 146, 'text-anchor="middle" ')}
+${line ? `<text x="887" y="${887 + 360}" text-anchor="middle" font-family="${font}" font-size="58" fill="${C.lilac}">${esc(line)}</text>` : ''}`;
 }
 
 export function renderHero({ heroPath, d, phone = false }) {
@@ -70,7 +76,7 @@ export function renderHero({ heroPath, d, phone = false }) {
     return `<circle class="dust" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(0.8 + rnd() * 1.6).toFixed(1)}" style="animation-delay:-${(rnd() * 6).toFixed(2)}s;animation-duration:${(3 + rnd() * 4).toFixed(2)}s"/>`;
   }).join('');
 
-  const h = phone ? 887 + 240 : 887;
+  const h = phone ? 887 + PHONE_BAND : 887;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1774 ${h}" width="1774" height="${h}" role="img" aria-labelledby="t">
 <title id="t">askalf. ALF, the violet alien mascot, leans at the window of his orbital workshop above a violet planet, beside the askalf wordmark.</title>
 <style>

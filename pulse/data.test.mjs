@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { OWN, inReviewFrom, recentEvents, tallyPerDay, pitlaneFrom, notesFrom, feedFrom, mergeNotes, coveredSince, productFrom, settle, activityFrom } from './data.mjs';
 import { renderScore, LANES, LOOP } from './svg/score.mjs';
 import { renderCards, cardSpecs } from './svg/cards.mjs';
+import { EDGE, COL_2, TILE_W, TYPE } from './svg/card.mjs';
 import { renderHero, heroLine } from './svg/hero.mjs';
 import { renderOrbit } from './svg/orbit.mjs';
 import { renderPitlane, fmtWait } from './svg/pitlane.mjs';
@@ -218,6 +219,13 @@ test('every card comes wide and for a phone, and neither prints a missing value'
   }
 });
 
+test('a phone tile keeps the first figure and its heading, and leaves the second to the wide one', () => {
+  const cards = renderCards(liveDay(), cardsDir);
+  const wide = cards['card-dario.svg'], phone = cards['card-dario-phone.svg'];
+  assert.ok(wide.includes('>13,254<') && wide.includes('>583<'));
+  assert.ok(phone.includes('>13,254<') && phone.includes('>LIVE<') && !phone.includes('>583<'));
+});
+
 test('a card with no source this hour reads as a dash, not an old number', () => {
   const svg = renderCards({ at: new Date(now).toISOString() }, cardsDir)['card-dario.svg'];
   assert.equal((svg.match(/>-<\/text>/g) ?? []).length, 2);
@@ -248,13 +256,20 @@ test('pitlane runs one light per job of the last hour, and none on stale numbers
   assert.ok(!renderCards({ ...d, pitlane: { ...d.pitlane, stale: true } }, cardsDir)['card-pitlane.svg'].includes('class="car"'));
 });
 
-test('the longest line a panel can carry stays inside its glass', () => {
+test('the longest line a tile can carry stays inside its strip', () => {
   const specs = cardSpecs({ ...liveDay(), pitlane: { ...liveDay().pitlane, lastHourJobs: 999 } });
   const glyph = 0.61; // the widest monospace stack in kit.mjs
+  const inside = TILE_W - 2 * EDGE;
   for (const [name, s] of Object.entries(specs)) {
-    const room = s.panel.w - 92;
-    assert.ok(s.foot.length * 27 * glyph <= room, `${name} foot: ${s.foot}`);
-    for (const f of s.figures) assert.ok(f.label.length * 32 * glyph <= room, `${name} label: ${f.label}`);
+    for (const heading of [s.heading, 'SINCE 23:59', 'TO 23:59 UTC']) {
+      const pip = heading.length * (TYPE.wide.heading * glyph + 4) + TYPE.wide.heading * 1.3;
+      assert.ok(pip + s.foot.length * TYPE.wide.foot * glyph < inside, `${name} top row: ${heading} ${s.foot}`);
+      assert.ok(heading.length * (TYPE.phone.heading * glyph + 4) + TYPE.phone.heading * 1.3 <= inside, `${name} phone heading: ${heading}`);
+    }
+    const [a, b] = s.figures;
+    assert.ok(EDGE + a.label.length * TYPE.wide.label * glyph < COL_2, `${name} first label: ${a.label}`);
+    assert.ok(COL_2 + b.label.length * TYPE.wide.label * glyph <= TILE_W - EDGE, `${name} second label: ${b.label}`);
+    assert.ok(a.label.length * TYPE.phone.label * glyph <= inside, `${name} phone label: ${a.label}`);
   }
 });
 
@@ -266,7 +281,7 @@ test('the hero states the last hour only when the runners answered', () => {
   const wide = renderHero({ heroPath, d });
   const phone = renderHero({ heroPath, d, phone: true });
   for (const svg of [wide, phone]) assert.ok(svg.includes('12 jobs in the last hour'));
-  assert.ok(phone.includes('viewBox="0 0 1774 1127"'), 'the type gets a band of its own on a phone');
+  assert.ok(phone.includes('viewBox="0 0 1774 1297"'), 'the type gets a band of its own on a phone');
   assert.doesNotMatch(renderHero({ heroPath, d: {} }), /jobs in the last hour/);
 });
 
