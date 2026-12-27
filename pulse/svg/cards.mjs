@@ -1,6 +1,5 @@
 // What each product tile says, from the live data. A figure that has never had a source reads as a
 // dash; one whose source failed this hour keeps its last good value, under a heading that says so.
-// The only fixed figures are ci-wizard's first audit, a published result, labelled as one.
 import { join } from 'node:path';
 import { C, n, hhmm, isLive } from './kit.mjs';
 import { renderCard } from './card.mjs';
@@ -42,17 +41,6 @@ export function cardSpecs(d) {
   const pitLive = Boolean(pit) && !pit.stale && isLive(d, 'pitlane');
   const darioLive = Boolean(d.installs && d.github) && isLive(d, 'installs') && isLive(d, 'github');
   return {
-    'ci-wizard': {
-      art: 'ci-wizard.jpg',
-      title: 'ci-wizard reads a repository\'s GitHub Actions runs and reports where the time goes. Its first audit found a 9 second job, 79% of it fixed cost, running 1,746 times a week.',
-      heading: 'FIRST AUDIT',
-      live: false, // a published result, so it wears no live pip
-      figures: [
-        { value: '79%', label: 'fixed, on a 9 s job', color: C.pink },
-        { value: '1,746', label: 'times a week' },
-      ],
-      foot: foot(p['ci-wizard']),
-    },
     pitlane: {
       art: 'pitlane.jpg',
       title: `pitlane's self-hosted runners${pitLive ? ', live' : ', last good numbers'}: a job waits ${fmtWait(pit?.p50Ms)} at the median and ${fmtWait(pit?.p90Ms)} at the 90th percentile before a runner starts it.`,
@@ -62,7 +50,8 @@ export function cardSpecs(d) {
         { value: fmtWait(pit?.p50Ms), label: 'median queue wait', color: C.allow },
         { value: fmtWait(pit?.p90Ms), label: 'p90, the slow tail' },
       ],
-      foot: foot(p.pitlane, pitLive && Number.isFinite(pit.lastHourJobs) ? `${n(pit.lastHourJobs)} jobs/h` : null),
+      // Its repository is private, so it has no release or Scorecard to show.
+      foot: foot(null, pitLive && Number.isFinite(pit.lastHourJobs) ? `${n(pit.lastHourJobs)} jobs/h` : null),
     },
     redline: {
       art: 'redline.jpg',

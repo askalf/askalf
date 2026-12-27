@@ -2,15 +2,15 @@
 
 <p align="center">
 <a href="https://github.com/askalf/dario"><picture><source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/askalf/askalf/pulse/card-dario-phone.svg"><img src="https://raw.githubusercontent.com/askalf/askalf/pulse/card-dario.svg" alt="dario: ALF sits on the relay core of a local endpoint that routes coding tools to Claude, ChatGPT and Grok plans, with API keys last. Below, its live npm installs." width="49%"></picture></a>
-<a href="https://github.com/askalf/ci-wizard"><picture><source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/askalf/askalf/pulse/card-ci-wizard-phone.svg"><img src="https://raw.githubusercontent.com/askalf/askalf/pulse/card-ci-wizard.svg" alt="ci-wizard: ALF looks through a magnifying lens at a job's timeline of setup, checkout, deps, cache and work. Below, the first audit: a 9 second job, 79 percent of it fixed cost." width="49%"></picture></a>
-<a href="https://github.com/askalf/pitlane"><picture><source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/askalf/askalf/pulse/card-pitlane-phone.svg"><img src="https://raw.githubusercontent.com/askalf/askalf/pulse/card-pitlane.svg" alt="pitlane: ALF in a headset with a stopwatch on the pit wall of a launch hangar, five green start lights over the bays. Below, the live queue wait." width="49%"></picture></a>
 <a href="https://github.com/sprayberry-redline"><picture><source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/askalf/askalf/pulse/card-redline-phone.svg"><img src="https://raw.githubusercontent.com/askalf/askalf/pulse/card-redline.svg" alt="Redline: ALF with a clipboard beside a red laser gate, a green crate through it and an amber crate held at it. Below, the day's approvals." width="49%"></picture></a>
+<a href="https://github.com/sprayberry-secondread"><picture><source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/askalf/askalf/pulse/card-second-read-phone.svg"><img src="https://raw.githubusercontent.com/askalf/askalf/pulse/card-second-read.svg" alt="Second Read: ALF looks through a loupe at a crate in a scan bay. Below, the day's approvals by the second reviewer, which reads each head Redline approves for security and supply chain." width="49%"></picture></a>
+<a href="https://pitlane.askalf.org/"><picture><source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/askalf/askalf/pulse/card-pitlane-phone.svg"><img src="https://raw.githubusercontent.com/askalf/askalf/pulse/card-pitlane.svg" alt="pitlane: ALF in a headset with a stopwatch on the pit wall of a launch hangar, five green start lights over the bays. Below, the live queue wait." width="49%"></picture></a>
 </p>
 
 - **[dario](https://github.com/askalf/dario)** puts your Claude, ChatGPT and Grok subscriptions behind your coding tools through one local endpoint.
-- **[ci-wizard](https://github.com/askalf/ci-wizard)** shows where your GitHub Actions time goes and what to fix first: `npx ci-wizard@0.5.1 owner/repo`
-- **[pitlane](https://github.com/askalf/pitlane)** is our self-hosted GitHub Actions runners, with their queue times [published live](https://pitlane.askalf.org/).
-- **[Redline](https://github.com/sprayberry-redline)** is the code review every public askalf repository calls before a change merges.
+- **[Redline](https://github.com/sprayberry-redline)** is the code review every public askalf repository calls before a change merges. The workflows are open source in [askalf/ci](https://github.com/askalf/ci), and [another repository can run them](https://github.com/askalf/ci/blob/main/docs/hosted-quickstart.md).
+- **[Second Read](https://github.com/sprayberry-secondread)** is a second reviewer. Once Redline approves a change, it reads that change again for security and supply chain.
+- **[pitlane](https://pitlane.askalf.org/)** is our own self-hosted GitHub Actions runners. The code is private; the queue times are [published live](https://pitlane.askalf.org/).
 
 ## Merged upstream
 
@@ -82,44 +82,27 @@ Releases publish from CI through npm trusted publishing, with SLSA provenance an
 </details>
 
 <details>
-<summary><b>ci-wizard: how it works, and the first audit</b></summary>
-
-It is read-only and needs nothing installed: `npx ci-wizard@0.5.1 owner/repo` prints the report, `--fix fix.patch` also writes the patch it offers for `git apply`, and [the action](https://github.com/askalf/ci-wizard#as-a-github-action), pinned to a release commit, puts the report in a job summary.
-
-| Step | What it does |
-|---|---|
-| Measure | Times every sampled job's steps from the Actions API: queue wait, run time, and the time before the first step and after the last. |
-| Diagnose | Splits that time into setup, checkout, toolchain, dependencies, cache and work, by the command each step runs, not only its name. |
-| Confirm | Reads the workflow file for the cause before a finding names one: triggers, caches, concurrency, how dependencies install. |
-| Prove | Measures a fix the same way before and after. The report is the before. |
-
-Its first audit was of our own CI. On [dario](https://github.com/askalf/dario), the fleet status workflow, a 9 second job, ran about 1,750 times a week and spent 79% of its time on fixed cost: setup, checkout and wrap-up ([the full result](https://github.com/askalf/ci-wizard/blob/main/docs/samples/askalf-dario.json)). Every finding carries its evidence and a confidence, savings are labelled as estimates, and fixes are written as options with their trade-offs.
-
-</details>
-
-<details>
 <summary><b>pitlane: the goal, and its receipts</b></summary>
 
-Its goal is the fastest, most stable and most secure runners there are. A goal is not a result, so each word is tied to a target that is published beside its live number, and a miss shows as a miss.
+Its goal is the fastest, most stable and most secure runners there are. A goal is not a result, so each word is tied to a target. Where a number can be public it is published beside its target, and a miss shows as a miss.
 
 | Goal | Target | Receipt |
 |---|---|---|
 | Fast | A job waits under 5 s at the median and under 30 s at the 90th percentile before a runner starts it. | The board under Live from the workshop, redrawn hourly from [pitlane.askalf.org](https://pitlane.askalf.org/) and its [JSON](https://pitlane.askalf.org/stats.json). |
-| Stable | Zero failures caused by the runner and zero jobs sharing a workspace. Every runner is ephemeral: one job, then a fresh registration, scaled to zero when idle. | [What it aims at](https://github.com/askalf/pitlane#what-it-aims-at) and [how it works](https://github.com/askalf/pitlane#how-it-works). |
-| Secure | Each runner row is its own account with its own tool cache, and only a lane's rows can read that lane's keys. Releases are source tarballs attested through GitHub OIDC. | [Isolation](https://github.com/askalf/pitlane/blob/main/docs/isolation.md), and `gh attestation verify pitlane-<version>.tar.gz --owner askalf` on [a release](https://github.com/askalf/pitlane/releases). |
+| Stable | Zero failures caused by the runner and zero jobs sharing a workspace. Every runner is ephemeral: one job, then a fresh registration, scaled to zero when idle. | The runner-suspected failures on [pitlane.askalf.org](https://pitlane.askalf.org/), counted against a target of 0. |
+| Secure | Each runner row is its own account with its own tool cache, and only a lane's rows can read that lane's keys. | The code is private, so this one has no public receipt. |
 
 pitlane is the runner stack behind the askalf projects' CI. The write-up of what the slow tail was and what it took: [What a 2-second queue on one box takes](https://sprayberrylabs.com/ci).
 
-[![CI measured](https://img.shields.io/endpoint?url=https%3A%2F%2Fpitlane.askalf.org%2Fbadge.json)](https://pitlane.askalf.org/) [![pitlane Scorecard](https://api.scorecard.dev/projects/github.com/askalf/pitlane/badge)](https://scorecard.dev/viewer/?uri=github.com/askalf/pitlane) [![pitlane Best Practices](https://www.bestpractices.dev/projects/16169/badge)](https://www.bestpractices.dev/projects/16169) [![pitlane release](https://img.shields.io/github/v/release/askalf/pitlane?color=8b5cf6&label=pitlane&style=flat-square)](https://github.com/askalf/pitlane/releases)
+[![CI measured](https://img.shields.io/endpoint?url=https%3A%2F%2Fpitlane.askalf.org%2Fbadge.json)](https://pitlane.askalf.org/)
 
 </details>
 
 <details>
 <summary><b>Supply-chain receipts</b></summary>
 
-- pitlane releases are source tarballs attested through GitHub OIDC; `gh attestation verify pitlane-<version>.tar.gz --owner askalf` checks one.
 - dario publishes to npm from CI through OIDC trusted publishing, with SLSA provenance and no long-lived token.
-- Live OpenSSF Scorecard on [pitlane](https://scorecard.dev/viewer/?uri=github.com/askalf/pitlane), [ci](https://scorecard.dev/viewer/?uri=github.com/askalf/ci) and [dario](https://scorecard.dev/viewer/?uri=github.com/askalf/dario); the OpenSSF Best Practices passing badge on [pitlane](https://www.bestpractices.dev/projects/16169) and [dario](https://www.bestpractices.dev/projects/13638).
+- Live OpenSSF Scorecard on [ci](https://scorecard.dev/viewer/?uri=github.com/askalf/ci) and [dario](https://scorecard.dev/viewer/?uri=github.com/askalf/dario); the OpenSSF Best Practices passing badge on [ci](https://www.bestpractices.dev/projects/16411) and [dario](https://www.bestpractices.dev/projects/13638).
 
 </details>
 
