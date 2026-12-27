@@ -261,7 +261,7 @@ export function productFrom([score, release], last = {}) {
   };
 }
 
-export const PRODUCTS = ['ci-wizard', 'pitlane', 'ci', 'dario'];
+export const PRODUCTS = ['ci', 'dario'];
 async function products(last = {}) {
   const rows = await Promise.all(PRODUCTS.map(async (name) => {
     const settled = await Promise.allSettled([

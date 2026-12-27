@@ -36,36 +36,6 @@ const COMMON_CSS = `
   .swell { mix-blend-mode: screen; opacity: .2; animation: swell 5.2s ease-in-out infinite; }
   @keyframes swell { 0%,100% { opacity: .12 } 50% { opacity: .8 } }`;
 
-function ciWizard() {
-  // The job's timeline. The beam spends 79% of each run before it reaches the work segment, the share
-  // the first audit measured, so the wait you watch is the finding.
-  const T = 11;
-  const PILLS = [[342, 612, 488, 698], [472, 616, 660, 700], [680, 628, 815, 704], [800, 628, 958, 704], [947, 628, 1103, 702]];
-  const WORK_X = PILLS[4][0], BEAM_W = 150;
-  const clip = PILLS.map(([a, t, b, u]) => `<rect x="${a}" y="${t}" width="${b - a}" height="${u - t}" rx="20"/>`).join('');
-  const [wx, wt, wb, wu] = PILLS[4];
-  return {
-    bulbs: [[470, 180], [715, 107]],
-    eyes: [[572, 402, 50, 40, 0], [738, 370, 38, 42, 0]],
-    defs: `<clipPath id="pills">${clip}</clipPath>
-  <clipPath id="lens"><circle cx="490" cy="640" r="168"/></clipPath>
-  <linearGradient id="beam"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".75" stop-color="#e9d5ff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity=".95"/></linearGradient>
-  <linearGradient id="band" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#f5d0fe" stop-opacity=".24"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-  <radialGradient id="pad" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f0abfc" stop-opacity=".6"/><stop offset="1" stop-color="#c026d3" stop-opacity="0"/></radialGradient>`,
-    css: `
-  .beam { animation: beam ${T}s linear infinite; }
-  @keyframes beam { 0% { transform: translateX(0) } 79% { transform: translateX(${WORK_X - PILLS[0][0]}px) } 100% { transform: translateX(${PILLS[4][2] - PILLS[0][0] + BEAM_W}px) } }
-  .flare { mix-blend-mode: screen; opacity: 0; animation: flare ${T}s linear infinite; }
-  @keyframes flare { 0%,78% { opacity: 0 } 82% { opacity: .85 } 98% { opacity: .7 } 100% { opacity: 0 } }
-  .band { animation: band 8s ease-in-out infinite; }
-  @keyframes band { 0%,55% { transform: translateX(-380px) } 100% { transform: translateX(380px) } }`,
-    over: `<ellipse class="swell" cx="705" cy="795" rx="250" ry="46" fill="url(#pad)"/>
-<g clip-path="url(#pills)"><rect class="beam" x="${PILLS[0][0] - BEAM_W}" y="606" width="${BEAM_W}" height="104" fill="url(#beam)"/></g>
-<rect class="flare" x="${wx}" y="${wt}" width="${wb - wx}" height="${wu - wt}" rx="20" fill="#f0abfc"/>
-<g clip-path="url(#lens)"><rect class="band" x="400" y="440" width="180" height="420" fill="url(#band)" transform="rotate(24 490 640)"/></g>`,
-  };
-}
-
 function pitlane(d) {
   // One light per job of the last hour, up to MAX_LIGHTS, evenly through a one-minute loop, so the lane runs as busy
   // as the runners did. They run up the two lanes of the hangar floor toward the open door, and the
@@ -167,7 +137,7 @@ ${IN.map((d, i) => streak(d, { dur: 3, delay: i * 0.5 })).join('')}${OUT.map((d,
   };
 }
 
-const CARDS = { 'ci-wizard': ciWizard, pitlane, redline, 'second-read': secondRead, dario };
+const CARDS = { pitlane, redline, 'second-read': secondRead, dario };
 
 // One card's moving layers: { css, defs, over } to lay over the art and under the strip.
 export function lifeOf(name, d) {

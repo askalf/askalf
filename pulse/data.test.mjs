@@ -205,7 +205,7 @@ const liveDay = () => {
     at,
     activity: { to: at, notes: [{ t: 0.1, lane: 'approve' }, { t: 0.5, lane: 'approve' }, { t: 0.6, lane: 'changes' }, { t: 0.2, lane: 'push' }] },
     pitlane: { at, jobs: 1500, p50Ms: 2000, p90Ms: 9000, p50TargetMs: 5000, p90TargetMs: 30000, lastHourJobs: 12, lastHourP50Ms: 2000, stale: false },
-    products: { 'ci-wizard': { score: 8.2, release: 'v0.1.2' }, pitlane: { score: 8.4, release: 'v1.0.0' }, ci: { score: 8.6, release: null }, dario: { score: 9.5, release: 'v6.21.0' } },
+    products: { ci: { score: 8.6, release: null }, dario: { score: 9.5, release: 'v6.21.0' } },
     installs: { last30: 13254 },
     github: { darioStars: 583 },
   };
@@ -214,7 +214,7 @@ const liveDay = () => {
 test('every card comes wide and for a phone, and neither prints a missing value', () => {
   for (const d of [liveDay(), { at: new Date(now).toISOString() }]) {
     const cards = renderCards(d, cardsDir);
-    assert.deepEqual(Object.keys(cards).sort(), ['ci-wizard', 'dario', 'pitlane', 'redline', 'second-read'].flatMap((c) => [`card-${c}-phone.svg`, `card-${c}.svg`]).sort());
+    assert.deepEqual(Object.keys(cards).sort(), ['dario', 'pitlane', 'redline', 'second-read'].flatMap((c) => [`card-${c}-phone.svg`, `card-${c}.svg`]).sort());
     for (const [name, svg] of Object.entries(cards)) assert.ok(!/NaN|undefined|null/.test(svg.replace(/base64,[^"]*/, '')), name);
   }
 });
@@ -394,9 +394,8 @@ test('a card says when a product field is held over, even under live figures', (
   assert.equal(specs.dario.foot, 'Scorecard 9.5 (last good)');
   assert.ok(renderCards(failing, cardsDir)['card-dario.svg'].includes('Scorecard 9.5 (last good)'));
   assert.equal(cardSpecs({ ...d, products: { ...d.products, dario: { score: 9.5, release: 'v6.21.0', held: ['release'] } } }).dario.foot, 'v6.21.0 (last good)');
-  assert.equal(cardSpecs({ ...d, products: { ...d.products, pitlane: { score: 8.4, release: 'v1.0.0', held: ['release'] } } }).pitlane.foot, '12 jobs/h · Scorecard 8.4', 'a release the card does not show needs no mark');
+  assert.equal(cardSpecs(d).pitlane.foot, '12 jobs/h', 'a private repository has no release or Scorecard to show');
   assert.equal(cardSpecs({ ...d, products: { ...d.products, ci: { score: 8.6, release: null, held: [] } } }).redline.foot, 'Scorecard 8.6');
-  assert.equal(cardSpecs(d)['ci-wizard'].live, false, 'a published result wears no live pip');
 });
 
 test('the hero pairs the hour with the hour', () => {
