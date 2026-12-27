@@ -32,7 +32,7 @@ jobs:
         # The pulse and refresh scripts, and the workflows that run them.
         language: [javascript-typescript, actions]
     steps:
-      - uses: askalf/ci/actions/checkout-with-retry@90829c548604343fbf2e20351d43e3493c26d49e # main 2026-12-27, askalf/ci#331
+      - uses: askalf/ci/actions/checkout-with-retry@8a73c58f85caf19b6fa5b1fc4a5a02c012751297 # main 2026-12-27, askalf/ci#333
         with:
           persist-credentials: false
       - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
