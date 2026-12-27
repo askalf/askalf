@@ -44,7 +44,7 @@ jobs:
       checks: read
       issues: read
     steps:
-      - uses: askalf/ci/actions/checkout-with-retry@3a6634ca5124b42edd977f8034e5f3d1680cb51a # main 2026-12-27, askalf/ci#328
+      - uses: askalf/ci/actions/checkout-with-retry@90829c548604343fbf2e20351d43e3493c26d49e # main 2026-12-27, askalf/ci#331
         with:
           ref: ${{ github.event.repository.default_branch }}
           sparse-checkout: |
@@ -64,7 +64,7 @@ jobs:
           fi
           echo "sha=$shas" >> "$GITHUB_OUTPUT"
 
-      - uses: askalf/ci/actions/checkout-with-retry@3a6634ca5124b42edd977f8034e5f3d1680cb51a # main 2026-12-27, askalf/ci#328
+      - uses: askalf/ci/actions/checkout-with-retry@90829c548604343fbf2e20351d43e3493c26d49e # main 2026-12-27, askalf/ci#331
         with:
           repository: askalf/ci
           ref: ${{ steps.ci.outputs.sha }}
